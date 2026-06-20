@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBuild - Home Construction Budget Estimator</title>
+  <meta name="description" content="Calculate home construction costs, get builder quotes, and plan your dream home budget in seconds. Modern, orange and navy blue responsive portal.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Firebase Compat SDK (Easier for Vanilla SPA without bundlers) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+
+  <!-- Navigation Bar -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="#home" class="logo">
+        <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
+        <span class="logo-text">Smart<span class="orange-text">Build</span></span>
+      </a>
+      
+      <!-- Desktop Navigation -->
+      <nav class="nav-menu" id="nav-menu">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#estimator" class="nav-link">Budget Estimator</a>
+        <a href="#quotes" class="nav-link">Request Quotes</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <!-- Auth Action Area -->
+      <div class="nav-actions">
+        <!-- Guest View Links -->
+        <div id="guest-actions" class="guest-actions">
+          <a href="#login" class="btn btn-outline btn-sm">Log In</a>
+          <a href="#signup" class="btn btn-primary btn-sm">Sign Up</a>
+        </div>
+        
+        <!-- Logged In User Dropdown -->
+        <div id="user-actions" class="user-actions hidden">
+          <div class="user-profile-menu">
+            <button class="user-menu-trigger" id="user-menu-trigger" aria-haspopup="true" aria-expanded="false">
+              <img id="user-avatar" class="user-avatar" src="https://ui-avatars.com/api/?name=User&background=ff6b35&color=fff" alt="User profile">
+              <span id="user-display-name" class="user-display-name">Account</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="dropdown-menu" id="dropdown-menu">
+              <div class="dropdown-header">
+                <p id="dropdown-user-name" class="user-name">User Name</p>
+                <p id="dropdown-user-email" class="user-email">user@example.com</p>
+                <span id="role-badge" class="role-badge badge-user">User</span>
+              </div>
+              <hr class="dropdown-divider">
+              <a href="#dashboard" class="dropdown-item"><i class="fa-solid fa-chart-line"></i> My Dashboard</a>
+              <a href="#admin" id="admin-menu-link" class="dropdown-item hidden"><i class="fa-solid fa-lock"></i> Admin Panel</a>
+              <hr class="dropdown-divider">
+              <button id="logout-btn" class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main id="app-container">
+    
+    <!-- Email Verification Alert (Sticky banner when signed in but not verified) -->
+    <div id="verification-banner" class="verification-banner hidden">
+      <div class="container">
+        <p><i class="fa-solid fa-envelope-circle-check"></i> Please verify your email to unlock all features, including saving estimates.</p>
+        <div class="banner-buttons">
+          <button id="resend-verification-btn" class="btn btn-outline btn-xs">Resend Email</button>
+          <button id="check-verification-btn" class="btn btn-primary btn-xs">I Have Verified</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW: Home -->
+    <section id="home" class="view-section active">
+      <div class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="container hero-container">
+          <div class="hero-content">
+            <span class="hero-tag">Smart Home Construction Planning</span>
+            <h1>Estimate Your Home Build Cost <span class="gradient-text">Instantly</span></h1>
+            <p>Plan your dream home budget with our advanced cost estimator. Calculate materials, labor, and design costs accurately, then connect with verified builders for quotes.</p>
+            <div class="hero-buttons">
+              <a href="#estimator" class="btn btn-primary btn-lg"><i class="fa-solid fa-calculator"></i> Try Budget Estimator</a>
+              <a href="#quotes" class="btn btn-outline-light btn-lg"><i class="fa-solid fa-indian-rupee-sign"></i> Get Builder Quotes</a>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <h3>15K+</h3>
+                <p>Estimates Generated</p>
+              </div>
+              <div class="stat-item">
+                <h3>450+</h3>
+                <p>Verified Builders</p>
+              </div>
+              <div class="stat-item">
+                <h3>99.2%</h3>
+                <p>Accuracy Rating</p>
+              </div>
+            </div>
+          </div>
+          <div class="hero-image-wrapper">
+            <div class="hero-card">
+              <div class="hero-card-header">
+                <i class="fa-solid fa-chart-pie orange-text"></i>
+                <span>Cost Breakdown Estimate</span>
+              </div>
+              <div class="hero-card-body">
+                <div class="cost-item">
+                  <div class="cost-label">
+                    <span>Civil & Foundation (45%)</span>
+                    <strong>₹15,75,000</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress" style="width: 45%; background: var(--orange);"></div></div>
+                </div>
+                <div class="cost-item">
+                  <div class="cost-label">
+                    <span>Finishing & Interiors (30%)</span>
+                    <strong>₹10,50,000</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress" style="width: 30%; background: var(--navy-light);"></div></div>
+                </div>
+                <div class="cost-item">
+                  <div class="cost-label">
+                    <span>MEP & Fittings (15%)</span>
+                    <strong>₹5,25,000</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress" style="width: 15%; background: #10b981;"></div></div>
+                </div>
+                <div class="cost-item">
+                  <div class="cost-label">
+                    <span>Permits & Design (10%)</span>
+                    <strong>₹3,50,000</strong>
+                  </div>
+                  <div class="progress-bar"><div class="progress" style="width: 10%; background: #3b82f6;"></div></div>
+                </div>
+                <div class="total-cost-box">
+                  <span>Total Estimated Cost</span>
+                  <h2>₹35,00,000</h2>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Section -->
+      <section class="section features-section bg-slate">
+        <div class="container">
+          <div class="section-header text-center">
+            <h2>Why Use SmartBuild?</h2>
+            <p class="section-subtitle">Take control of your construction planning with industry-grade budgeting tools.</p>
+          </div>
+          <div class="grid grid-3">
+            <div class="card feature-card">
+              <div class="icon-box"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+              <h3>Dynamic Pricing Engine</h3>
+              <p>Estimates are calculated using local labor rates, material quality levels, and structural complexities to provide precise estimates.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="icon-box"><i class="fa-solid fa-users-gear"></i></div>
+              <h3>Verified Builders Network</h3>
+              <p>Skip the hassle. Connect instantly with licensed, highly-rated local home builders matching your budget tier.</p>
+            </div>
+            <div class="card feature-card">
+              <div class="icon-box"><i class="fa-solid fa-handshake"></i></div>
+              <h3>Direct WhatsApp Connect</h3>
+              <p>Export your estimate details directly to building representatives via WhatsApp for rapid responses and scheduling.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Steps Section -->
+      <section class="section steps-section">
+        <div class="container">
+          <div class="section-header text-center">
+            <h2>How It Works</h2>
+            <p class="section-subtitle">Get from draft planning to bricklaying in 3 easy steps.</p>
+          </div>
+          <div class="grid grid-3 step-grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h3>Input Project Specs</h3>
+              <p>Provide building dimensions, choose number of floors, quality standard, and your city.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h3>Analyze Cost Reports</h3>
+              <p>Instantly view structural breakdowns, material costs, labor estimates, and permits.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h3>Request Quotations</h3>
+              <p>Submit details to get quotes from verified custom home builders in your area.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Call To Action -->
+      <section class="cta-banner">
+        <div class="container cta-container">
+          <div class="cta-text">
+            <h2>Ready to Estimate Your Dream Home?</h2>
+            <p>Save reports to your dashboard and access builder rates tailored to your preferences.</p>
+          </div>
+          <div class="cta-button">
+            <a href="#estimator" class="btn btn-primary btn-lg">Calculate Cost Now</a>
+          </div>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- VIEW: Budget Estimator -->
+    <section id="estimator" class="view-section">
+      <div class="container py-5">
+        <div class="section-header">
+          <h2>Construction Budget Estimator</h2>
+          <p>Configure your specifications below to receive an interactive, itemized construction budget breakdown.</p>
+        </div>
+        
+        <div class="grid grid-12">
+          <!-- Estimator Form -->
+          <div class="col-lg-5 col-md-12">
+            <div class="card card-form">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-sliders orange-text"></i> Specifications</h3>
+              </div>
+              <div class="card-body">
+                <form id="estimator-form">
+                  <div class="form-group">
+                    <label for="est-project-type">Project Type</label>
+                    <select id="est-project-type" class="form-control" required>
+                      <option value="villa">Luxury Villa / Custom Home</option>
+                      <option value="house" selected>Individual Standard House</option>
+                      <option value="duplex">Duplex House</option>
+                      <option value="apartment">Multi-Family Apartment / Unit</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="est-area">Total Built-Up Area (Sq. Ft.)</label>
+                    <div class="slider-wrapper">
+                      <input type="range" id="est-area-slider" min="500" max="10000" step="50" value="1800" class="slider-range">
+                      <div class="slider-input-group">
+                        <input type="number" id="est-area" class="form-control text-center" min="500" max="10000" value="1800">
+                        <span class="input-suffix">sq ft</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-row grid grid-2">
+                    <div class="form-group">
+                      <label for="est-floors">Number of Floors</label>
+                      <select id="est-floors" class="form-control" required>
+                        <option value="1">Ground Only (G)</option>
+                        <option value="2" selected>G + 1 Floor</option>
+                        <option value="3">G + 2 Floors</option>
+                        <option value="4">G + 3 Floors</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="est-city-type">Location / City Tier</label>
+                      <select id="est-city-type" class="form-control" required>
+                        <option value="metro" selected>Metro Area (High Cost)</option>
+                        <option value="tier1">Tier 1 City (Medium-High)</option>
+                        <option value="tier2">Tier 2/Rural (Economic)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Material Quality Specification</label>
+                    <div class="quality-selector-group">
+                      <label class="quality-option">
+                        <input type="radio" name="est-quality" value="standard" checked>
+                        <span class="option-content">
+                          <span class="option-title">Standard</span>
+                          <span class="option-desc">Good materials, standard fittings, basic flooring.</span>
+                        </span>
+                      </label>
+                      
+                      <label class="quality-option">
+                        <input type="radio" name="est-quality" value="premium">
+                        <span class="option-content">
+                          <span class="option-title">Premium</span>
+                          <span class="option-desc">High-grade cement, branded fittings, modular kitchen.</span>
+                        </span>
+                      </label>
+
+                      <label class="quality-option">
+                        <input type="radio" name="est-quality" value="luxury">
+                        <span class="option-content">
+                          <span class="option-title">Luxury</span>
+                          <span class="option-desc">Italian marble, automated fittings, high-end woodwork.</span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <button type="button" id="calculate-btn" class="btn btn-primary btn-block"><i class="fa-solid fa-calculator"></i> Calculate Detailed Budget</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimator Output -->
+          <div class="col-lg-7 col-md-12">
+            <div class="card card-results shadow-lg" id="estimator-results-card">
+              <div class="card-header d-flex justify-between align-center">
+                <h3><i class="fa-solid fa-calculator orange-text"></i> Budget Estimation Result</h3>
+                <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Estimate Ready</span>
+              </div>
+              <div class="card-body">
+                <div class="estimate-hero-summary text-center">
+                  <p class="summary-label">TOTAL ESTIMATED CONSTRUCTION COST</p>
+                  <h1 class="total-price" id="calc-total">₹0</h1>
+                  <p class="summary-meta" id="calc-meta">For 1,800 Sq. Ft. (G+1) Standard Individual House in Metro Area</p>
+                </div>
+
+                <hr class="section-divider">
+
+                <h4>Itemized Cost Breakdown</h4>
+                <div class="cost-breakdown-list">
+                  
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot bg-orange"></span>
+                      <span class="cost-name">Civil & Structure (Cement, Steel, Bricks, Sand)</span>
+                      <strong class="cost-value" id="calc-civil">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="bar-civil" style="width: 0%; background: var(--orange)"></div></div>
+                    <span class="pct-text" id="pct-civil">0%</span>
+                  </div>
+
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot bg-navy"></span>
+                      <span class="cost-name">Finishing Work (Flooring, Paints, Woodwork, Glass)</span>
+                      <strong class="cost-value" id="calc-finishing">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="bar-finishing" style="width: 0%; background: var(--navy)"></div></div>
+                    <span class="pct-text" id="pct-finishing">0%</span>
+                  </div>
+
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot" style="background: #10b981;"></span>
+                      <span class="cost-name">MEP & Fittings (Plumbing, Electrical, Sanitary, HVAC)</span>
+                      <strong class="cost-value" id="calc-mep">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="bar-mep" style="width: 0%; background: #10b981;"></div></div>
+                    <span class="pct-text" id="pct-mep">0%</span>
+                  </div>
+
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot" style="background: #3b82f6;"></span>
+                      <span class="cost-name">Architect Fees, Engineering & Council Approvals</span>
+                      <strong class="cost-value" id="calc-permits">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="bar-permits" style="width: 0%; background: #3b82f6;"></div></div>
+                    <span class="pct-text" id="pct-permits">0%</span>
+                  </div>
+
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot" style="background: #8b5cf6;"></span>
+                      <span class="cost-name">Contingency / Safety Reserve (Buffer)</span>
+                      <strong class="cost-value" id="calc-contingency">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="bar-contingency" style="width: 0%; background: #8b5cf6;"></div></div>
+                    <span class="pct-text" id="pct-contingency">0%</span>
+                  </div>
+
+                </div>
+
+                <div class="actions-panel grid grid-2 gap-3 mt-4">
+                  <button type="button" id="save-estimate-btn" class="btn btn-outline btn-block">
+                    <i class="fa-solid fa-bookmark"></i> Save to Profile
+                  </button>
+                  <button type="button" id="go-quote-btn" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-paper-plane"></i> Get Builder Quotes
+                  </button>
+                </div>
+                <p class="disclaimer-text text-center mt-3"><i class="fa-solid fa-circle-info"></i> Note: These values are estimations based on regional rates. Actual costs may vary according to vendor availability and market fluctuations.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: Request Quotes -->
+    <section id="quotes" class="view-section">
+      <div class="container py-5">
+        <div class="section-header text-center">
+          <h2>Request Builder Quotations</h2>
+          <p class="section-subtitle">Submit your design parameters to local verified custom home builders and receive concrete proposals.</p>
+        </div>
+
+        <div class="max-width-md mx-auto">
+          <div class="card card-form shadow-lg">
+            <div class="card-header bg-navy-gradient text-white d-flex justify-between align-center">
+              <h3><i class="fa-solid fa-file-invoice-dollar orange-text"></i> Builder Quote Request Form</h3>
+              <button id="fill-last-estimate-btn" class="btn btn-xs btn-outline-light hidden"><i class="fa-solid fa-copy"></i> Copy from Last Estimate</button>
+            </div>
+            <div class="card-body">
+              <form id="quote-request-form">
+                <div class="grid grid-2 gap-3">
+                  <div class="form-group">
+                    <label for="quote-name">Full Name *</label>
+                    <input type="text" id="quote-name" class="form-control" placeholder="e.g. John Doe" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="quote-email">Email Address *</label>
+                    <input type="email" id="quote-email" class="form-control" placeholder="e.g. john@example.com" required>
+                  </div>
+                </div>
+
+                <div class="grid grid-2 gap-3">
+                  <div class="form-group">
+                    <label for="quote-phone">WhatsApp/Phone Number *</label>
+                    <div class="phone-input-wrapper">
+                      <span class="country-code">+91</span>
+                      <input type="tel" id="quote-phone" class="form-control" placeholder="10-digit number" required>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="quote-city">Project City/Location *</label>
+                    <input type="text" id="quote-city" class="form-control" placeholder="e.g. Chennai, Tamil Nadu" required>
+                  </div>
+                </div>
+
+                <hr class="form-divider">
+                <h4 class="form-section-title">Project Specifications</h4>
+
+                <div class="grid grid-3 gap-3">
+                  <div class="form-group">
+                    <label for="quote-type">Project Type</label>
+                    <select id="quote-type" class="form-control">
+                      <option value="villa">Luxury Villa</option>
+                      <option value="house" selected>Individual House</option>
+                      <option value="duplex">Duplex House</option>
+                      <option value="apartment">Apartment</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quote-area">Area (Sq. Ft.)</label>
+                    <input type="number" id="quote-area" class="form-control" placeholder="e.g. 1500" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="quote-floors">Floors</label>
+                    <select id="quote-floors" class="form-control">
+                      <option value="1">G Only</option>
+                      <option value="2" selected>G + 1</option>
+                      <option value="3">G + 2</option>
+                      <option value="4">G + 3</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-2 gap-3">
+                  <div class="form-group">
+                    <label for="quote-quality">Material Quality Preference</label>
+                    <select id="quote-quality" class="form-control">
+                      <option value="standard" selected>Standard Budget Spec</option>
+                      <option value="premium">Premium Branded Spec</option>
+                      <option value="luxury">Luxury Premium Spec</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="quote-timeline">Expected Construction Start</label>
+                    <select id="quote-timeline" class="form-control">
+                      <option value="immediate" selected>Immediate (Within 30 Days)</option>
+                      <option value="3months">Within 3 Months</option>
+                      <option value="6months">Within 6 Months</option>
+                      <option value="planning">Just Planning / Gathering Rates</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="quote-budget">Target Budget Range (Optional)</label>
+                  <input type="text" id="quote-budget" class="form-control" placeholder="e.g. ₹25,00,000 - ₹35,00,000">
+                </div>
+
+                <div class="form-group">
+                  <label for="quote-message">Additional Requirements / Notes</label>
+                  <textarea id="quote-message" class="form-control" rows="4" placeholder="Mention design styles, preferred materials, or structural additions..."></textarea>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="quote-consent" checked required>
+                  <label for="quote-consent">I consent to sharing these specifications with verified builders to obtain estimates. I would also like to receive updates on WhatsApp.</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Submit and Connect via WhatsApp</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: About -->
+    <section id="about" class="view-section">
+      <div class="container py-5">
+        <div class="section-header text-center">
+          <h2>About SmartBuild</h2>
+          <p class="section-subtitle">Revolutionizing home construction planning through digital transparency and builder synergy.</p>
+        </div>
+
+        <div class="grid grid-2 gap-5 align-center mb-5">
+          <div>
+            <h3>Our Mission</h3>
+            <p class="lead-text">SmartBuild was founded with a single mission: to eliminate the cost surprises, builder disputes, and material confusion that plagues residential construction.</p>
+            <p>Every year, thousands of homeowners embark on building their custom home, only to face budget overruns of 30% to 50% due to poor upfront planning. SmartBuild utilizes regional market data, materials pricing libraries, and architectural rules of thumb to generate immediate structural budget transparency.</p>
+            <p>Our platform sits at the intersection of home developers and property owners, facilitating accurate projections, design choices, and trusted builder connections.</p>
+          </div>
+          <div>
+            <div class="about-stats-card card bg-navy text-white text-center p-5">
+              <div class="icon-box mx-auto bg-orange text-white"><i class="fa-solid fa-award"></i></div>
+              <h3 class="orange-text mt-3">Trusted Planning Partner</h3>
+              <p>With thousands of active users, SmartBuild assists homeowners across multiple cities with structural calculations, materials specs, and contractor matching.</p>
+              <div class="grid grid-2 gap-3 mt-4">
+                <div class="p-3 bg-slate-card rounded">
+                  <h4 class="orange-text">15,000+</h4>
+                  <p class="text-xs">Estimates Solved</p>
+                </div>
+                <div class="p-3 bg-slate-card rounded">
+                  <h4 class="orange-text">4.9/5</h4>
+                  <p class="text-xs">Customer Reviews</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-breakdown-section bg-slate rounded-lg p-5">
+          <h3 class="text-center mb-5">Our Code of Conduct</h3>
+          <div class="grid grid-4 gap-4">
+            <div class="value-card">
+              <div class="value-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+              <h4>Cost Integrity</h4>
+              <p>We update our rates frequently to reflect regional labor fluctuations and material shortages.</p>
+            </div>
+            <div class="value-card">
+              <div class="value-icon"><i class="fa-solid fa-circle-check"></i></div>
+              <h4>Vetted Networks</h4>
+              <p>We pre-screen contractor licenses, past customer reviews, and financial references.</p>
+            </div>
+            <div class="value-card">
+              <div class="value-icon"><i class="fa-solid fa-lock"></i></div>
+              <h4>Data Safety</h4>
+              <p>Your details are shared strictly with selected and approved construction representatives.</p>
+            </div>
+            <div class="value-card">
+              <div class="value-icon"><i class="fa-solid fa-comments"></i></div>
+              <h4>Direct Dialogue</h4>
+              <p>We enable open communication with builders directly on WhatsApp with zero markup commissions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: Contact -->
+    <section id="contact" class="view-section">
+      <div class="container py-5">
+        <div class="section-header text-center">
+          <h2>Contact Us</h2>
+          <p class="section-subtitle">Have questions about our estimator or interested in listing as a builder? Get in touch.</p>
+        </div>
+
+        <div class="grid grid-12 gap-4">
+          <!-- Contact Info -->
+          <div class="col-lg-5 col-md-12">
+            <div class="card bg-navy text-white h-100">
+              <div class="card-body p-5 d-flex flex-column justify-between">
+                <div>
+                  <h3 class="orange-text mb-4">Get In Touch</h3>
+                  <p class="mb-5 text-gray">Feel free to connect with our support team or list your building company with us. We generally respond to inquiries within 24 business hours.</p>
+                  
+                  <div class="contact-details-list">
+                    <div class="contact-detail-item mb-4">
+                      <div class="icon-circle"><i class="fa-solid fa-phone"></i></div>
+                      <div class="detail-text">
+                        <span>Phone Hotline</span>
+                        <strong>+91 8838694603</strong>
+                      </div>
+                    </div>
+
+                    <div class="contact-detail-item mb-4">
+                      <div class="icon-circle"><i class="fa-solid fa-envelope"></i></div>
+                      <div class="detail-text">
+                        <span>Email Support</span>
+                        <strong>kumardharun405@gmail.com</strong>
+                      </div>
+                    </div>
+
+                    <div class="contact-detail-item mb-4">
+                      <div class="icon-circle"><i class="fa-solid fa-location-dot"></i></div>
+                      <div class="detail-text">
+                        <span>Corporate Office</span>
+                        <strong>SmartBuild Headquarters, Chennai, India</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="whatsapp-card mt-5">
+                  <div class="whatsapp-header">
+                    <i class="fa-brands fa-whatsapp text-success font-2xl"></i>
+                    <div>
+                      <strong>Chat Live on WhatsApp</strong>
+                      <p class="text-xs text-muted mb-0">Typical reply: Instant</p>
+                    </div>
+                  </div>
+                  <a href="https://wa.me/918838694603?text=Hello%20SmartBuild,%20I%20have%20an%20inquiry%20about%20your%20home%20estimator." target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm btn-block mt-3">
+                    <i class="fa-brands fa-whatsapp"></i> Chat Now
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Form -->
+          <div class="col-lg-7 col-md-12">
+            <div class="card card-form">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-envelope orange-text"></i> Send Us A Message</h3>
+              </div>
+              <div class="card-body">
+                <form id="contact-form">
+                  <div class="grid grid-2 gap-3">
+                    <div class="form-group">
+                      <label for="contact-name">Your Name *</label>
+                      <input type="text" id="contact-name" class="form-control" placeholder="e.g. Jane Doe" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="contact-email">Your Email *</label>
+                      <input type="email" id="contact-email" class="form-control" placeholder="e.g. jane@example.com" required>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="contact-subject">Subject *</label>
+                    <input type="text" id="contact-subject" class="form-control" placeholder="How can we help you?" required>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="contact-message">Message Details *</label>
+                    <textarea id="contact-message" class="form-control" rows="6" placeholder="Type your message here..." required></textarea>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: Login -->
+    <section id="login" class="view-section">
+      <div class="container py-5 d-flex justify-center">
+        <div class="auth-card card shadow-lg">
+          <div class="auth-header text-center">
+            <a href="#home" class="logo">
+              <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
+              <span class="logo-text">Smart<span class="orange-text">Build</span></span>
+            </a>
+            <h2>Welcome Back</h2>
+            <p>Access saved estimates and manage builder quote requests.</p>
+          </div>
+          <div class="auth-body">
+            <form id="login-form">
+              <div class="form-group">
+                <label for="login-email">Email Address</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-envelope"></i>
+                  <input type="email" id="login-email" class="form-control" placeholder="email@example.com" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <div class="d-flex justify-between">
+                  <label for="login-password">Password</label>
+                  <a href="#forgot-password" class="auth-link">Forgot Password?</a>
+                </div>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-lock"></i>
+                  <input type="password" id="login-password" class="form-control" placeholder="Enter password" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-arrow-right-to-bracket"></i> Log In</button>
+            </form>
+
+            <div class="auth-divider">
+              <span>Or sign in with</span>
+            </div>
+
+            <button type="button" id="google-login-btn" class="google-btn">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo" class="google-logo">
+              Sign In with Google
+            </button>
+
+            <div class="auth-footer text-center mt-4">
+              <p class="mb-2">Don't have an account yet? <a href="#signup" class="orange-text font-weight-bold">Sign Up Free</a></p>
+              <p>Looking for the Admin Portal? <a href="#admin-login" class="orange-text font-weight-bold">Admin Login</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: Admin Login -->
+    <section id="admin-login" class="view-section">
+      <div class="container py-5 d-flex justify-center">
+        <div class="auth-card card shadow-lg">
+          <div class="auth-header text-center">
+            <a href="#home" class="logo">
+              <span class="logo-icon"><i class="fa-solid fa-shield-halved"></i></span>
+              <span class="logo-text">Smart<span class="orange-text">Build</span> <span class="badge badge-admin">Admin</span></span>
+            </a>
+            <h2>Admin Portal Login</h2>
+            <p>Enter administrator credentials to manage SmartBuild.</p>
+          </div>
+          <div class="auth-body">
+            <form id="admin-login-form">
+              <div class="form-group">
+                <label for="admin-login-email">Admin Email</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-envelope"></i>
+                  <input type="email" id="admin-login-email" class="form-control" placeholder="admin@email.com" required autocomplete="username">
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="admin-login-password">Password</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-lock"></i>
+                  <input type="password" id="admin-login-password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-key"></i> Log In as Admin</button>
+            </form>
+            <div class="auth-footer text-center mt-4">
+              <p>Looking for standard login? <a href="#login" class="orange-text font-weight-bold">User Login</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: Signup -->
+    <section id="signup" class="view-section">
+      <div class="container py-5 d-flex justify-center">
+        <div class="auth-card card shadow-lg">
+          <div class="auth-header text-center">
+            <a href="#home" class="logo">
+              <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
+              <span class="logo-text">Smart<span class="orange-text">Build</span></span>
+            </a>
+            <h2>Create Your Account</h2>
+            <p>Save calculations, export schedules, and check builder responses.</p>
+          </div>
+          <div class="auth-body">
+            <form id="signup-form">
+              <div class="form-group">
+                <label for="signup-name">Full Name</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-user"></i>
+                  <input type="text" id="signup-name" class="form-control" placeholder="e.g. John Doe" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="signup-email">Email Address</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-envelope"></i>
+                  <input type="email" id="signup-email" class="form-control" placeholder="john@example.com" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="signup-password">Password (min 6 characters)</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-lock"></i>
+                  <input type="password" id="signup-password" class="form-control" minlength="6" placeholder="Create strong password" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="signup-confirm-password">Confirm Password</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <input type="password" id="signup-confirm-password" class="form-control" minlength="6" placeholder="Repeat password" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-user-plus"></i> Sign Up</button>
+            </form>
+
+            <div class="auth-divider">
+              <span>Or sign up with</span>
+            </div>
+
+            <button type="button" id="google-signup-btn" class="google-btn">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo" class="google-logo">
+              Sign Up with Google
+            </button>
+
+            <div class="auth-footer text-center mt-4">
+              <p>Already have an account? <a href="#login" class="orange-text font-weight-bold">Log In</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: Forgot Password -->
+    <section id="forgot-password" class="view-section">
+      <div class="container py-5 d-flex justify-center">
+        <div class="auth-card card shadow-lg">
+          <div class="auth-header text-center">
+            <a href="#home" class="logo">
+              <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
+              <span class="logo-text">Smart<span class="orange-text">Build</span></span>
+            </a>
+            <h2>Reset Password</h2>
+            <p>Enter your email and we'll send you a password recovery link.</p>
+          </div>
+          <div class="auth-body">
+            <form id="forgot-form">
+              <div class="form-group">
+                <label for="forgot-email">Email Address</label>
+                <div class="input-icon-group">
+                  <i class="fa-solid fa-envelope"></i>
+                  <input type="email" id="forgot-email" class="form-control" placeholder="yourmail@example.com" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Send Recovery Link</button>
+            </form>
+            <div class="auth-footer text-center mt-4">
+              <p>Return to <a href="#login" class="orange-text font-weight-bold">Log In</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: User Dashboard -->
+    <section id="dashboard" class="view-section">
+      <div class="container py-5">
+        <div class="dashboard-header d-flex justify-between align-center mb-4 flex-wrap">
+          <div>
+            <h2>User Dashboard</h2>
+            <p class="text-muted">Welcome back, <span id="dash-user-name-span" class="font-weight-bold orange-text">User</span>. Here is your project planning overview.</p>
+          </div>
+          <div class="dashboard-actions d-flex gap-2">
+            <a href="#estimator" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> New Estimate</a>
+            <a href="#quotes" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-signature"></i> Ask for Quotes</a>
+          </div>
+        </div>
+
+        <div class="grid grid-12 gap-4">
+          <!-- Profile Card Sidebar -->
+          <div class="col-lg-4 col-md-12">
+            <div class="card profile-sidebar-card shadow-sm h-100">
+              <div class="card-body text-center p-4">
+                <div class="profile-avatar-container">
+                  <img id="dash-avatar" class="dash-avatar" src="https://ui-avatars.com/api/?name=User&background=0f172a&color=fff&size=128" alt="Profile avatar">
+                </div>
+                <h3 id="dash-user-name" class="mt-3">User Name</h3>
+                <p id="dash-user-email" class="text-muted text-sm">user@example.com</p>
+                
+                <div class="verification-status-badge mt-2 mb-3">
+                  <span id="dash-verified-badge" class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Email Verified</span>
+                  <span id="dash-unverified-badge" class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Unverified Account</span>
+                </div>
+
+                <hr class="section-divider">
+
+                <div class="user-meta-info text-left">
+                  <div class="meta-item d-flex justify-between py-2 border-bottom">
+                    <span class="text-muted"><i class="fa-regular fa-calendar"></i> Member Since:</span>
+                    <strong id="dash-member-since">Loading...</strong>
+                  </div>
+                  <div class="meta-item d-flex justify-between py-2 border-bottom">
+                    <span class="text-muted"><i class="fa-solid fa-shield-halved"></i> Role Profile:</span>
+                    <strong id="dash-role">Standard User</strong>
+                  </div>
+                </div>
+
+                <div class="dashboard-menu mt-4">
+                  <button id="dash-tab-estimates-btn" class="dash-menu-item active"><i class="fa-solid fa-list-check"></i> My Estimates</button>
+                  <button id="dash-tab-calculations-btn" class="dash-menu-item"><i class="fa-solid fa-calculator"></i> Saved Calculations</button>
+                  <button id="dash-tab-quotes-btn" class="dash-menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Submitted Quotes</button>
+                  <button id="dash-tab-profile-btn" class="dash-menu-item"><i class="fa-solid fa-user"></i> User Profile</button>
+                  <button id="dash-logout-sidebar-btn" class="dash-menu-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimate History & Submitted Leads Tabs -->
+          <div class="col-lg-8 col-md-12">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                
+                <!-- Tab Panel: My Estimates -->
+                <div id="tab-estimates" class="tab-panel active">
+                  <div class="d-flex justify-between align-center mb-4">
+                    <h3 class="navy-text"><i class="fa-solid fa-list-check orange-text"></i> My Estimates</h3>
+                  </div>
+                  <div id="empty-estimates" class="empty-state text-center py-5">
+                    <div class="icon-box-large bg-orange-light text-orange mx-auto"><i class="fa-solid fa-calculator"></i></div>
+                    <h3>No saved estimates</h3>
+                    <p class="text-muted">Generate an estimate using the calculator and click "Save to Profile" to store it here.</p>
+                    <a href="#estimator" class="btn btn-primary btn-sm mt-3">Go to Estimator</a>
+                  </div>
+                  
+                  <div id="estimates-list" class="estimates-list grid grid-2 gap-3 hidden">
+                    <!-- Dynamic Estimates loaded here -->
+                  </div>
+                </div>
+
+                <!-- Tab Panel: Saved Calculations -->
+                <div id="tab-calculations" class="tab-panel">
+                  <div class="d-flex justify-between align-center mb-4">
+                    <h3 class="navy-text"><i class="fa-solid fa-calculator orange-text"></i> Detailed Cost Breakdown</h3>
+                    <button id="btn-back-to-estimates" class="btn btn-outline btn-xs"><i class="fa-solid fa-arrow-left"></i> Back to Estimates</button>
+                  </div>
+                  
+                  <div id="empty-calculations" class="empty-state text-center py-5">
+                    <div class="icon-box-large bg-navy-light text-navy mx-auto"><i class="fa-solid fa-chart-pie"></i></div>
+                    <h3>No calculation selected</h3>
+                    <p class="text-muted">Select an estimate from "My Estimates" and click "View Breakdown" to inspect cost charts.</p>
+                  </div>
+                  
+                  <div id="detailed-calculation-view" class="hidden">
+                    <div class="estimate-hero-summary text-center mb-4">
+                      <p class="summary-label">TOTAL ESTIMATED CONSTRUCTION COST</p>
+                      <h1 class="total-price" id="dash-calc-total">₹0</h1>
+                      <p class="summary-meta" id="dash-calc-meta">For -- Sq. Ft. (G+--) -- Spec House in -- Area</p>
+                    </div>
+                    
+                    <h4>Itemized Cost Breakdown</h4>
+                    <div class="cost-breakdown-list mb-4">
+                      <div class="breakdown-row">
+                        <div class="row-header">
+                          <span class="color-dot bg-orange"></span>
+                          <span class="cost-name">Civil & Structure</span>
+                          <strong class="cost-value" id="dash-calc-civil">₹0</strong>
+                        </div>
+                        <div class="progress-bar"><div class="progress" id="dash-bar-civil" style="width: 0%; background: var(--orange)"></div></div>
+                      </div>
+                      <div class="breakdown-row">
+                        <div class="row-header">
+                          <span class="color-dot bg-navy"></span>
+                          <span class="cost-name">Finishing Work</span>
+                          <strong class="cost-value" id="dash-calc-finishing">₹0</strong>
+                        </div>
+                        <div class="progress-bar"><div class="progress" id="dash-bar-finishing" style="width: 0%; background: var(--navy)"></div></div>
+                      </div>
+                      <div class="breakdown-row">
+                        <div class="row-header">
+                          <span class="color-dot" style="background: #10b981;"></span>
+                          <span class="cost-name">MEP & Fittings</span>
+                          <strong class="cost-value" id="dash-calc-mep">₹0</strong>
+                        </div>
+                        <div class="progress-bar"><div class="progress" id="dash-bar-mep" style="width: 0%; background: #10b981;"></div></div>
+                      </div>
+                      <div class="breakdown-row">
+                        <div class="row-header">
+                          <span class="color-dot" style="background: #3b82f6;"></span>
+                          <span class="cost-name">Architect Fees & Council Approvals</span>
+                          <strong class="cost-value" id="dash-calc-permits">₹0</strong>
+                        </div>
+                        <div class="progress-bar"><div class="progress" id="dash-bar-permits" style="width: 0%; background: #3b82f6;"></div></div>
+                      </div>
+                      <div class="breakdown-row">
+                        <div class="row-header">
+                          <span class="color-dot" style="background: #8b5cf6;"></span>
+                          <span class="cost-name">Contingency / Safety Reserve</span>
+                          <strong class="cost-value" id="dash-calc-contingency">₹0</strong>
+                        </div>
+                        <div class="progress-bar"><div class="progress" id="dash-bar-contingency" style="width: 0%; background: #8b5cf6;"></div></div>
+                      </div>
+                    </div>
+                    
+                    <div class="grid grid-2 gap-3">
+                      <button id="dash-calc-quotes-btn" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane"></i> Get Quotes for this Spec</button>
+                      <button id="dash-calc-delete-btn" class="btn btn-outline btn-danger text-danger w-100"><i class="fa-solid fa-trash"></i> Delete calculation</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tab Panel: Submitted Quotes -->
+                <div id="tab-quotes" class="tab-panel">
+                  <div class="d-flex justify-between align-center mb-4">
+                    <h3 class="navy-text"><i class="fa-solid fa-file-invoice-dollar orange-text"></i> Submitted Quote Requests</h3>
+                  </div>
+                  <div id="empty-leads" class="empty-state text-center py-5">
+                    <div class="icon-box-large bg-navy-light text-navy mx-auto"><i class="fa-solid fa-paper-plane"></i></div>
+                    <h3>No quote requests submitted</h3>
+                    <p class="text-muted">Need material quotes? Submit the builder request form and they will appear here.</p>
+                    <a href="#quotes" class="btn btn-primary btn-sm mt-3">Request Quotes</a>
+                  </div>
+                  
+                  <div id="leads-table-wrapper" class="table-responsive hidden">
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th>Lead ID</th>
+                          <th>Project Specs</th>
+                          <th>Timeline</th>
+                          <th>Status</th>
+                          <th>Date</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody id="user-leads-tbody">
+                        <!-- Dynamic leads will be loaded here -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Tab Panel: User Profile -->
+                <div id="tab-profile" class="tab-panel">
+                  <div class="d-flex justify-between align-center mb-4">
+                    <h3 class="navy-text"><i class="fa-solid fa-user orange-text"></i> User Profile Settings</h3>
+                  </div>
+                  <div class="profile-details-card">
+                    <div class="grid grid-2 gap-3 mb-4">
+                      <div class="p-3 bg-slate rounded">
+                        <span class="text-muted text-xs">Full Name</span>
+                        <h4 id="profile-name">--</h4>
+                      </div>
+                      <div class="p-3 bg-slate rounded">
+                        <span class="text-muted text-xs">Email Address</span>
+                        <h4 id="profile-email">--</h4>
+                      </div>
+                    </div>
+                    <div class="grid grid-2 gap-3 mb-4">
+                      <div class="p-3 bg-slate rounded">
+                        <span class="text-muted text-xs">Account Status</span>
+                        <div class="mt-1">
+                          <span id="profile-verified-badge" class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                          <span id="profile-unverified-badge" class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Unverified</span>
+                        </div>
+                      </div>
+                      <div class="p-3 bg-slate rounded">
+                        <span class="text-muted text-xs">Member Since</span>
+                        <h4 id="profile-joined">--</h4>
+                      </div>
+                    </div>
+                    
+                    <div id="profile-verification-section" class="bg-orange-semi p-3 rounded mb-4 hidden">
+                      <h5><i class="fa-solid fa-envelope-open-text text-orange"></i> Verify Your Email</h5>
+                      <p class="text-xs text-muted mb-2">Verification links help secure your account and unlock saved estimates database backup.</p>
+                      <button id="profile-send-verify-btn" class="btn btn-primary btn-xs">Send Verification Link</button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- VIEW: Admin Dashboard -->
+    <section id="admin" class="view-section">
+      <div class="container py-5">
+        <div class="dashboard-header d-flex justify-between align-center mb-4 flex-wrap">
+          <div>
+            <h2>Admin Operations Portal</h2>
+            <p class="text-muted">System-wide monitoring of user records, estimation logs, and incoming builder leads.</p>
+          </div>
+          <div>
+            <span class="badge badge-danger"><i class="fa-solid fa-lock"></i> Restricted Area (Admin Only)</span>
+          </div>
+        </div>
+
+        <!-- Admin KPI Metric Grid -->
+        <div class="grid grid-3 gap-4 mb-4">
+          <div class="card metric-card">
+            <div class="metric-body">
+              <div class="metric-info">
+                <span class="metric-label">TOTAL REGISTERED USERS</span>
+                <h2 class="metric-value" id="admin-stat-users">0</h2>
+              </div>
+              <div class="metric-icon bg-navy-light text-navy"><i class="fa-solid fa-users"></i></div>
+            </div>
+          </div>
+
+          <div class="card metric-card">
+            <div class="metric-body">
+              <div class="metric-info">
+                <span class="metric-label">TOTAL LEAD SUBMISSIONS</span>
+                <h2 class="metric-value" id="admin-stat-leads">0</h2>
+              </div>
+              <div class="metric-icon bg-orange-light text-orange"><i class="fa-solid fa-paper-plane"></i></div>
+            </div>
+          </div>
+
+          <div class="card metric-card">
+            <div class="metric-body">
+              <div class="metric-info">
+                <span class="metric-label">TOTAL SAVED ESTIMATES</span>
+                <h2 class="metric-value" id="admin-stat-estimates">0</h2>
+              </div>
+              <div class="metric-icon bg-success-light text-success"><i class="fa-solid fa-calculator"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tabs Header -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header dashboard-tab-header">
+            <button id="admin-tab-overview-btn" class="tab-btn active"><i class="fa-solid fa-chart-line"></i> Dashboard Overview</button>
+            <button id="admin-tab-users-btn" class="tab-btn"><i class="fa-solid fa-users"></i> User Management</button>
+            <button id="admin-tab-leads-btn" class="tab-btn"><i class="fa-solid fa-paper-plane"></i> Lead Management</button>
+          </div>
+          <div class="card-body">
+            
+            <!-- Admin Panel: Dashboard Overview -->
+            <div id="admin-tab-overview" class="tab-panel active">
+              <div class="grid grid-2 gap-4">
+                <!-- Recent Users List -->
+                <div>
+                  <h4 class="mb-3"><i class="fa-solid fa-users orange-text"></i> Recent Registered Users</h4>
+                  <div id="admin-recent-users-empty" class="empty-state text-center py-4 hidden">
+                    <p class="text-muted">No registered users yet.</p>
+                  </div>
+                  <div id="admin-recent-users-table-wrapper" class="table-responsive">
+                    <table class="table table-sm">
+                      <thead>
+                        <tr>
+                          <th>User</th>
+                          <th>Email</th>
+                          <th>Joined</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-recent-users-tbody">
+                        <!-- Dynamic recent users -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Recent Leads List -->
+                <div>
+                  <h4 class="mb-3"><i class="fa-solid fa-paper-plane orange-text"></i> Recent Lead Submissions</h4>
+                  <div id="admin-recent-leads-empty" class="empty-state text-center py-4 hidden">
+                    <p class="text-muted">No leads submitted yet.</p>
+                  </div>
+                  <div id="admin-recent-leads-table-wrapper" class="table-responsive">
+                    <table class="table table-sm">
+                      <thead>
+                        <tr>
+                          <th>Lead</th>
+                          <th>Specs</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody id="admin-recent-leads-tbody">
+                        <!-- Dynamic recent leads -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Panel: User Management -->
+            <div id="admin-tab-users" class="tab-panel">
+              <div class="d-flex justify-between align-center mb-4 flex-wrap gap-2">
+                <h4><i class="fa-solid fa-users orange-text"></i> User Accounts Directory</h4>
+                <div class="search-filter-bar" style="max-width: 300px; width: 100%;">
+                  <div class="input-icon-group">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="admin-search-users" class="form-control form-control-sm" placeholder="Search by name or email...">
+                  </div>
+                </div>
+              </div>
+
+              <div id="admin-users-empty" class="empty-state text-center py-5 hidden">
+                <i class="fa-solid fa-users-slash font-3xl text-muted"></i>
+                <h4 class="mt-3">No user records match your search.</h4>
+              </div>
+              <div id="admin-users-table-wrapper" class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Avatar</th>
+                      <th>User Name</th>
+                      <th>Email Address</th>
+                      <th>Role Privileges</th>
+                      <th>Verification</th>
+                      <th>Registration Date</th>
+                      <th>Role Modifier</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-tbody">
+                    <!-- Dynamic rows loaded here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Admin Panel: Lead Management -->
+            <div id="admin-tab-leads" class="tab-panel">
+              <div class="d-flex justify-between align-center mb-4 flex-wrap gap-3">
+                <h4><i class="fa-solid fa-paper-plane orange-text"></i> System Lead Intake (Inquiries)</h4>
+                
+                <div class="search-filter-bar grid grid-2 gap-2" style="max-width: 500px; width: 100%;">
+                  <div class="input-icon-group">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="admin-search-leads" class="form-control form-control-sm" placeholder="Search by name, email, or spec...">
+                  </div>
+                  <div>
+                    <select id="admin-filter-leads-status" class="form-control form-control-sm">
+                      <option value="All">All Statuses</option>
+                      <option value="New">New</option>
+                      <option value="Contacted">Contacted</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div id="admin-leads-empty" class="empty-state text-center py-5 hidden">
+                <i class="fa-solid fa-inbox font-3xl text-muted"></i>
+                <h4 class="mt-3">No leads recorded match your filters.</h4>
+              </div>
+              <div id="admin-leads-table-wrapper" class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>Contact Name</th>
+                      <th>Phone / Email</th>
+                      <th>Project specs</th>
+                      <th>Est. Cost</th>
+                      <th>Timeline</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                      <th>Admin Controls</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-leads-tbody">
+                    <!-- Dynamic rows loaded here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Main Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
+          <span class="logo-text">Smart<span class="orange-text">Build</span></span>
+        </a>
+        <p class="mt-3">Modern budgeting and connecting portal for residential construction projects. Build accurately, build smart.</p>
+        <div class="social-links mt-4">
+          <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+          <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#estimator">Budget Estimator</a></li>
+          <li><a href="#quotes">Request Quotes</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact Support</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>User Area</h4>
+        <ul>
+          <li><a href="#login">Log In / Sign In</a></li>
+          <li><a href="#signup">Create Account</a></li>
+          <li><a href="#dashboard">My Dashboard</a></li>
+          <li><a href="#admin">Admin Control Panel</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact">
+        <h4>Talk to Us</h4>
+        <p><i class="fa-solid fa-phone orange-text"></i> +91 8838694603</p>
+        <p><i class="fa-solid fa-envelope orange-text"></i> kumardharun405@gmail.com</p>
+        <a href="https://wa.me/918838694603?text=Hi%20SmartBuild,%20I'd%20like%20to%20know%20more%20about%20your%20construction%20cost%20estimator." target="_blank" rel="noopener noreferrer" class="btn btn-success btn-xs mt-3"><i class="fa-brands fa-whatsapp"></i> WhatsApp Live Chat</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container d-flex justify-between align-center flex-wrap gap-2">
+        <p class="mb-0">&copy; 2026 SmartBuild Estimator. All rights reserved.</p>
+        <div class="footer-bottom-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Toast Alert System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Lead/Quote Success Modal (With WhatsApp Redirect Info) -->
+  <div id="success-modal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-circle-check text-success"></i> Submission Success!</h3>
+        <button id="close-modal-btn" class="close-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body text-center p-4">
+        <div class="success-icon-wrapper text-success mb-3">
+          <i class="fa-solid fa-paper-plane font-4xl"></i>
+        </div>
+        <h4>Your Quote Request Has Been Recorded!</h4>
+        <p class="text-muted">We have securely saved your project specifications to your profile and added it to our builder matching queues.</p>
+        
+        <div class="whatsapp-prompt bg-slate p-4 rounded-lg my-4 text-left">
+          <h5><i class="fa-brands fa-whatsapp text-success"></i> Next Step: Connect Instantly on WhatsApp</h5>
+          <p class="text-xs mb-3 text-muted">To expedite your quotes, we've formatted a summary message you can send directly to our builder representative right away.</p>
+          <button id="modal-whatsapp-btn" class="btn btn-success btn-block btn-lg">
+            <i class="fa-brands fa-whatsapp"></i> Launch WhatsApp Chat
+          </button>
+        </div>
+        
+        <button id="modal-dashboard-btn" class="btn btn-outline btn-block mt-2">Go to My Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug console log overlay -->
+  <div id="debug-log" style="position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.9);color:#ff3333;z-index:999999;padding:15px;border:2px solid red;border-radius:5px;font-family:monospace;font-size:12px;max-width:90%;max-height:300px;overflow:auto;display:none;">
+    <strong>JavaScript Errors / Logs:</strong><br>
+  </div>
+  <script>
+    const debugLog = document.getElementById('debug-log');
+    function logToScreen(msg) {
+      debugLog.style.display = 'block';
+      debugLog.innerHTML += '<div>' + msg + '</div>';
+    }
+    window.onerror = function(message, source, lineno, colno, error) {
+      logToScreen('ERROR: ' + message + ' at ' + source + ':' + lineno + ':' + colno);
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function(event) {
+      logToScreen('UNHANDLED REJECTION: ' + event.reason);
+    });
+    console.error = (function(oldError) {
+      return function(...args) {
+        logToScreen('CONSOLE ERROR: ' + args.join(' '));
+        oldError.apply(console, args);
+      }
+    })(console.error);
+  </script>
+
+  <!-- Include App Logic -->
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
