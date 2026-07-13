@@ -191,7 +191,7 @@ function syncAreaControls(source) {
 // ==========================================================================
 
 // Perform role check and database persistence for current session
-function checkAuthRoleAndSync(user, callback) {
+function checkAuthRoleAndSync(user, callback, additionalDetails = {}) {
   if (!user) {
     state.currentUser = null;
     localStorage.removeItem('smartbuild_current_user');
@@ -215,7 +215,8 @@ function checkAuthRoleAndSync(user, callback) {
         name: user.displayName || "SmartBuild User",
         email: user.email,
         role: "user", // Default role
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        ...additionalDetails
       };
       userRef.set(userData).then(() => {
         userData.uid = user.uid;
@@ -281,38 +282,44 @@ function resendVerificationEmail() {
 
 // Google Sign-In helper (handles popups and redirect fallback)
 function handleGoogleSignIn() {
-  const provider = new firebase.auth.GoogleAuthProvider();
-  window.auth.signInWithPopup(provider)
-    .then(result => {
-      checkAuthRoleAndSync(result.user, (dbUser) => {
-        showToast("Signed In", "Welcome, " + dbUser.name, "success");
-        updateUIForAuthChange();
-        window.location.hash = "#dashboard";
-      });
-    })
-    .catch(err => {
-      console.error("Google Sign-In Popup failed, trying Redirect:", err);
-      if (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user') {
-        window.auth.signInWithRedirect(provider);
-      } else {
-        showToast("Authentication Failed", err.message, "error");
-      }
-    });
+
+    console.log("Google Login Started");
+
+    const provider = new firebase.auth.GoogleAuthProvider();
+
+        window.auth.signInWithPopup(provider)
+        .then(result => {
+            checkAuthRoleAndSync(result.user, (dbUser) => {
+                showToast("Signed In", "Welcome, " + dbUser.name, "success");
+                updateUIForAuthChange();
+                showPremiumLoader("#dashboard");
+            });
+        })
+        .catch(err => {
+            console.error("Google Sign-In Popup failed, trying Redirect:", err);
+
+            if (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user') {
+                window.auth.signInWithRedirect(provider);
+            } else {
+                showToast("Authentication Failed", err.message, "error");
+            }
+        });
 }
 
 // Logout Handler
 function handleLogout() {
-  window.auth.signOut()
-    .then(() => {
-      state.currentUser = null;
-      localStorage.removeItem('smartbuild_current_user');
-      showToast("Logged Out", "You have been logged out successfully.", "info");
-      updateUIForAuthChange();
-      window.location.hash = "#home";
-    })
-    .catch(err => {
-      showToast("Logout Error", err.message, "error");
-    });
+  showPremiumLoader("#login", () => {
+    window.auth.signOut()
+      .then(() => {
+        state.currentUser = null;
+        localStorage.removeItem('smartbuild_current_user');
+        showToast("Logged Out", "You have been logged out successfully.", "info");
+        updateUIForAuthChange();
+      })
+      .catch(err => {
+        showToast("Logout Error", err.message, "error");
+      });
+  });
 }
 
 // Refresh navbar and dynamic details
@@ -332,11 +339,12 @@ function updateUIForAuthChange() {
     userActions.classList.remove('hidden');
 
     // Set text details
-    userDisplayName.innerText = state.currentUser.name.split(' ')[0];
-    userAvatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(state.currentUser.name)}&background=ff6b35&color=fff`;
+    const displayNameVal = state.currentUser.name || "User";
+    userDisplayName.innerText = displayNameVal.split(' ')[0];
+    userAvatar.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayNameVal)}&background=ff6b35&color=fff`;
 
-    if (dropdownName) dropdownName.innerText = state.currentUser.name;
-    if (dropdownEmail) dropdownEmail.innerText = state.currentUser.email;
+    if (dropdownName) dropdownName.innerText = displayNameVal;
+    if (dropdownEmail) dropdownEmail.innerText = state.currentUser.email || "";
 
     // Check role
     const isAdmin = state.currentUser.role === 'admin';
@@ -354,13 +362,90 @@ function updateUIForAuthChange() {
       }
     }
 
-    checkEmailVerificationStatus();
+        checkEmailVerificationStatus();
   } else {
     // Show guest actions
     guestActions.classList.remove('hidden');
     userActions.classList.add('hidden');
     if (adminMenuLink) adminMenuLink.classList.add('hidden');
     document.getElementById('verification-banner').classList.add('hidden');
+  }
+}
+
+// Global Premium Loader Transition Function
+function showPremiumLoader(targetHash, callback) {
+  const loader = document.getElementById('global-loader');
+  if (!loader) {
+    if (callback) callback();
+    window.location.hash = targetHash;
+    return;
+  }
+
+  // Set descriptive text depending on targetHash
+  const loadingText = document.getElementById('loader-text');
+  if (targetHash === '#login' || targetHash === '#home') {
+    if (loadingText) loadingText.innerText = "Signing out securely...";
+  } else {
+    if (loadingText) loadingText.innerText = "Preparing your Dashboard...";
+  }
+
+  // Set metrics card numbers inside dashboard dynamically on transition
+  updateDashboardKPIs();
+
+  // Reset and activate loader
+  loader.classList.remove('hidden', 'fade-out');
+  loader.classList.add('active');
+  
+  const progressBar = loader.querySelector('.loader-progress-fill');
+  if (progressBar) {
+    progressBar.style.width = '0%';
+    progressBar.offsetHeight; // Force reflow
+    progressBar.style.transition = 'width 1s cubic-bezier(0.4, 0, 0.2, 1)';
+    progressBar.style.width = '100%';
+  }
+
+  // Random loading duration between 800ms and 1200ms
+  const duration = Math.floor(Math.random() * (1200 - 800 + 1)) + 800;
+
+  setTimeout(() => {
+    loader.classList.remove('active');
+    loader.classList.add('fade-out');
+    
+    setTimeout(() => {
+      loader.classList.add('hidden');
+      loader.classList.remove('fade-out');
+      if (callback) callback();
+      window.location.hash = targetHash;
+    }, 400); // Wait for fade transition
+  }, duration);
+}
+
+// Update dashboard metrics cards dynamically
+function updateDashboardKPIs() {
+  const estimatesCountEl = document.getElementById('stat-card-estimates-count');
+  const quotesCountEl = document.getElementById('stat-card-quotes-count');
+  const statusEl = document.getElementById('stat-card-status');
+  
+  if (state.currentUser) {
+    let estCount = 0;
+    const listEl = document.getElementById('estimates-list');
+    if (listEl) {
+      estCount = listEl.querySelectorAll('.saved-estimate-card').length;
+    }
+    
+    let quotesCount = 0;
+    const leadsTable = document.getElementById('user-leads-tbody');
+    if (leadsTable) {
+      quotesCount = leadsTable.querySelectorAll('tr').length;
+    }
+    
+    if (estimatesCountEl) estimatesCountEl.innerText = estCount || "0";
+    if (quotesCountEl) quotesCountEl.innerText = quotesCount || "0";
+    
+    if (statusEl) {
+      const role = state.currentUser.role || "user";
+      statusEl.innerText = role.charAt(0).toUpperCase() + role.slice(1) + " User";
+    }
   }
 }
 
@@ -373,10 +458,10 @@ const routes = {
   quotes: { sectionId: 'quotes', auth: true, admin: false },
   about: { sectionId: 'about', auth: true, admin: false },
   contact: { sectionId: 'contact', auth: true, admin: false },
-  login: { sectionId: 'login', auth: false, admin: false },
-  signup: { sectionId: 'signup', auth: false, admin: false },
-  'forgot-password': { sectionId: 'forgot-password', auth: false, admin: false },
-  'admin-login': { sectionId: 'admin-login', auth: false, admin: false },
+  login: { sectionId: 'auth', auth: false, admin: false },
+  signup: { sectionId: 'auth', auth: false, admin: false },
+  'forgot-password': { sectionId: 'auth', auth: false, admin: false },
+  'admin-login': { sectionId: 'auth', auth: false, admin: false },
   dashboard: { sectionId: 'dashboard', auth: true, admin: false },
   admin: { sectionId: 'admin', auth: true, admin: true }
 };
@@ -442,7 +527,66 @@ function router() {
     loadUserDashboard();
   } else if (hash === 'admin') {
     loadAdminDashboard();
+  } else if (hash === 'login' || hash === 'signup' || hash === 'forgot-password' || hash === 'admin-login') {
+    updateAuthPageUI(hash);
   }
+}
+
+// Update the unified auth container slides and form display based on the route hash
+function updateAuthPageUI(hash) {
+  const container = document.getElementById('auth-container');
+  if (!container) return;
+
+  // 1. Set the correct slide position (Desktop/Tablet)
+  if (hash === 'signup') {
+    container.classList.add('state-signup');
+  } else {
+    container.classList.remove('state-signup');
+  }
+
+  // 2. Toggle active background image & text slides in Hero
+  const bgLogin = container.querySelector('.auth-hero-bg.bg-login');
+  const bgSignup = container.querySelector('.auth-hero-bg.bg-signup');
+  const textLogin = document.getElementById('hero-text-login');
+  const textSignup = document.getElementById('hero-text-signup');
+
+  if (hash === 'signup') {
+    if (bgLogin) bgLogin.classList.remove('active');
+    if (bgSignup) bgSignup.classList.add('active');
+    if (textLogin) textLogin.classList.remove('active');
+    if (textSignup) textSignup.classList.add('active');
+  } else {
+    if (bgLogin) bgLogin.classList.add('active');
+    if (bgSignup) bgSignup.classList.remove('active');
+    if (textLogin) textLogin.classList.add('active');
+    if (textSignup) textSignup.classList.remove('active');
+  }
+
+  // 3. Toggle form views in glass card
+  const forms = {
+    'login': 'form-view-login',
+    'signup': 'form-view-signup',
+    'forgot-password': 'form-view-forgot',
+    'admin-login': 'form-view-admin-login'
+  };
+
+  const targetFormId = forms[hash] || 'form-view-login';
+
+  // Toggle form panels visibility and add fade-scale transition
+  document.querySelectorAll('.glass-form-card .auth-form-view').forEach(view => {
+    if (view.id === targetFormId) {
+      view.style.display = 'block';
+      // Trigger browser paint before applying opacity transition for smoother rendering
+      setTimeout(() => {
+        view.style.opacity = '1';
+        view.style.transform = 'scale(1)';
+      }, 20);
+    } else {
+      view.style.opacity = '0';
+      view.style.transform = 'scale(0.95)';
+      view.style.display = 'none';
+    }
+  });
 }
 
 // ==========================================================================
@@ -541,8 +685,9 @@ function refreshUserEstimatesAndLeads() {
             </div>
           `;
         });
-        listEst.innerHTML = estHTML;
+                listEst.innerHTML = estHTML;
       }
+      updateDashboardKPIs();
     })
     .catch(err => {
       console.error("Error loading estimates:", err);
@@ -580,8 +725,9 @@ function refreshUserEstimatesAndLeads() {
             </tr>
           `;
         });
-        tbodyLeads.innerHTML = leadsHTML;
+                tbodyLeads.innerHTML = leadsHTML;
       }
+      updateDashboardKPIs();
     })
     .catch(err => {
       console.error("Error loading leads:", err);
@@ -1196,10 +1342,10 @@ alert("QUOTE FORM SUBMITTED");
                 showToast("Access Denied", "Admin accounts must login through the Admin Portal. Please use the Admin Login link.", "error");
               });
             } else {
-              showToast("Signed In", "Welcome back, " + dbUser.name, "success");
+                            showToast("Signed In", "Welcome back, " + dbUser.name, "success");
               updateUIForAuthChange();
               loginForm.reset();
-              window.location.hash = "#dashboard";
+              showPremiumLoader("#dashboard");
             }
           });
         })
@@ -1215,6 +1361,7 @@ alert("QUOTE FORM SUBMITTED");
     signupForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('signup-name').value;
+      const phone = document.getElementById('signup-phone').value;
       const email = document.getElementById('signup-email').value;
       const pass = document.getElementById('signup-password').value;
       const confirmPass = document.getElementById('signup-confirm-password').value;
@@ -1232,11 +1379,11 @@ alert("QUOTE FORM SUBMITTED");
               updateUIForAuthChange();
               signupForm.reset();
 
-              // Trigger actual verification email
+                            // Trigger actual verification email
               result.user.sendEmailVerification()
                 .catch(err => console.error("Verification email sending failed:", err));
-              window.location.hash = "#dashboard";
-            });
+              showPremiumLoader("#dashboard");
+            }, { phone: phone });
           });
         })
         .catch(err => {
@@ -1275,11 +1422,11 @@ alert("QUOTE FORM SUBMITTED");
       window.auth.signInWithEmailAndPassword(email, pass)
         .then(result => {
           checkAuthRoleAndSync(result.user, (dbUser) => {
-            if (dbUser.role === 'admin') {
+                        if (dbUser.role === 'admin') {
               showToast("Admin Authenticated", "Welcome back, Admin " + dbUser.name, "success");
               updateUIForAuthChange();
               adminLoginForm.reset();
-              window.location.hash = "#admin";
+              showPremiumLoader("#admin");
             } else {
               window.auth.signOut().then(() => {
                 state.currentUser = null;
@@ -1370,10 +1517,10 @@ document.addEventListener('DOMContentLoaded', () => {
   window.auth.getRedirectResult()
     .then(result => {
       if (result && result.user) {
-        checkAuthRoleAndSync(result.user, (dbUser) => {
+                checkAuthRoleAndSync(result.user, (dbUser) => {
           showToast("Signed In", "Welcome, " + dbUser.name, "success");
           updateUIForAuthChange();
-          window.location.hash = "#dashboard";
+          showPremiumLoader("#dashboard");
         });
       }
     })
@@ -1382,17 +1529,38 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast("Authentication Failed", err.message, "error");
     });
 
+    let initialAuthTransitioned = false;
+
   // Set auth status listener
   window.auth.onAuthStateChanged(user => {
     if (user) {
-      checkAuthRoleAndSync(user, () => {
-        updateUIForAuthChange();
-        // Reload if on restricted route
-        const hash = window.location.hash.substring(1);
-        if (hash === 'dashboard' || hash === 'admin' || hash === 'login' || hash === 'signup' || hash === 'admin-login') {
-          router();
-        }
-      });
+      if (user.email === "kumardharun405@gmail.com") {
+        document.getElementById("user-nav").style.display = "none";
+        document.getElementById("admin-nav").style.display = "block";
+      } else {
+        document.getElementById("user-nav").style.display = "block";
+        document.getElementById("admin-nav").style.display = "none";
+      }
+      updateUIForAuthChange();
+
+      const hash = window.location.hash.substring(1);
+      const isRestricted = (hash === 'dashboard' || hash === 'admin' || hash === 'login' || hash === 'signup' || hash === 'admin-login' || !hash);
+
+      if (!initialAuthTransitioned && isRestricted) {
+        initialAuthTransitioned = true;
+        const target = (hash === 'admin' || (user.email === "kumardharun405@gmail.com" && hash === 'admin-login')) ? '#admin' : '#dashboard';
+        showPremiumLoader(target, () => {
+          checkAuthRoleAndSync(user, () => {
+            updateUIForAuthChange();
+            router();
+          });
+        });
+      } else {
+        checkAuthRoleAndSync(user, () => {
+          updateUIForAuthChange();
+          if (isRestricted) router();
+        });
+      }
     } else {
       state.currentUser = null;
       localStorage.removeItem('smartbuild_current_user');

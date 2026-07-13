@@ -20,7 +20,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -35,13 +35,21 @@
       </a>
       
       <!-- Desktop Navigation -->
-      <nav class="nav-menu" id="nav-menu">
+     <nav class="nav-menu" id="nav-menu">
+
+    <div id="user-nav">
         <a href="#home" class="nav-link active">Home</a>
         <a href="#estimator" class="nav-link">Budget Estimator</a>
         <a href="#quotes" class="nav-link">Request Quotes</a>
         <a href="#about" class="nav-link">About</a>
         <a href="#contact" class="nav-link">Contact</a>
-      </nav>
+    </div>
+
+    <div id="admin-nav" style="display:none;">
+        <a href="#admin-dashboard" class="nav-link">Admin Dashboard</a>
+    </div>
+
+</nav>
 
       <!-- Auth Action Area -->
       <div class="nav-actions">
@@ -695,416 +703,520 @@
     </section>
 
 
-    <!-- VIEW: Login -->
-    <section id="login" class="view-section">
-      <div class="container py-5 d-flex justify-center">
-        <div class="auth-card card shadow-lg">
-          <div class="auth-header text-center">
-            <a href="#home" class="logo">
+    <!-- VIEW: Unified Premium Auth Experience -->
+    <section id="auth" class="view-section auth-section-unified">
+      <div class="auth-container-unified" id="auth-container">
+        <!-- Left Side: Hero Panel (55% desktop width) -->
+        <div class="auth-hero-panel">
+          <!-- Overlapping Background Overlays for Cross-Fade -->
+          <div class="auth-hero-bg bg-login active"></div>
+          <div class="auth-hero-bg bg-signup"></div>
+          <div class="auth-hero-overlay"></div>
+          
+          <div class="auth-hero-content">
+            <!-- Brand Logo -->
+            <div class="auth-brand">
               <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
               <span class="logo-text">Smart<span class="orange-text">Build</span></span>
-            </a>
-            <h2>Welcome Back</h2>
-            <p>Access saved estimates and manage builder quote requests.</p>
+            </div>
+            
+            <!-- Hero Text Elements -->
+            <div class="auth-hero-text-wrapper">
+              <!-- Text for Login state -->
+              <div class="auth-hero-text-slide active" id="hero-text-login">
+                <span class="auth-hero-tag">Estimate Smarter. Build Better.</span>
+                <h1 class="auth-hero-heading">Plan Better.<br>Build Smarter.<br>Live Better.</h1>
+                <p class="auth-hero-subtitle">Get accurate construction estimates, connect with trusted builders, and manage your dream project with confidence.</p>
+                
+                <div class="auth-hero-features">
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> Accurate Cost Estimation</div>
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> Trusted Builders</div>
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> Save Time & Money</div>
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> Secure Platform</div>
+                </div>
+              </div>
+
+              <!-- Text for Signup state -->
+              <div class="auth-hero-text-slide" id="hero-text-signup">
+                <span class="auth-hero-tag">Estimate Smarter. Build Better.</span>
+                <h1 class="auth-hero-heading">Build Your Dream<br>With Confidence</h1>
+                <p class="auth-hero-subtitle">Create your SmartBuild account and start estimating construction costs like a professional.</p>
+                
+                <div class="auth-hero-features">
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> Smart Budget Planning</div>
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> Verified Builder Network</div>
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> AI Cost Estimation</div>
+                  <div class="auth-feature-item"><i class="fa-solid fa-circle-check"></i> End-to-End Project Guidance</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Stats (Bottom) -->
+            <div class="auth-hero-stats">
+              <div class="auth-stat-item">
+                <h3>500+</h3>
+                <p>Happy Customers</p>
+              </div>
+              <div class="auth-stat-item">
+                <h3>1000+</h3>
+                <p>Projects Estimated</p>
+              </div>
+              <div class="auth-stat-item">
+                <h3>50Cr+</h3>
+                <p>Estimated Projects</p>
+              </div>
+              <div class="auth-stat-item">
+                <h3>25+</h3>
+                <p>Verified Builders</p>
+              </div>
+            </div>
           </div>
-          <div class="auth-body">
-            <form id="login-form">
-              <div class="form-group">
-                <label for="login-email">Email Address</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-envelope"></i>
-                  <input type="email" id="login-email" class="form-control" placeholder="email@example.com" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <div class="d-flex justify-between">
-                  <label for="login-password">Password</label>
-                  <a href="#forgot-password" class="auth-link">Forgot Password?</a>
-                </div>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-lock"></i>
-                  <input type="password" id="login-password" class="form-control" placeholder="Enter password" required>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-arrow-right-to-bracket"></i> Log In</button>
-            </form>
+        </div>
 
-            <div class="auth-divider">
-              <span>Or sign in with</span>
+        <!-- Right Side: Form Panel (45% desktop width) -->
+        <div class="auth-form-panel">
+          <div class="glass-form-card">
+            
+            <!-- SUB-VIEW: LOGIN FORM -->
+            <div class="auth-form-view" id="form-view-login">
+              <div class="auth-view-header">
+                <h2>Welcome Back</h2>
+                <p>Access saved estimates and manage builder quote requests.</p>
+              </div>
+              
+              <form id="login-form">
+                <div class="form-group-unified">
+                  <label for="login-email">Email Address</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="login-email" class="form-control-unified" placeholder="email@example.com" required autocomplete="email">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified">
+                  <div class="d-flex justify-between">
+                    <label for="login-password">Password</label>
+                    <a href="#forgot-password" class="auth-link-unified">Forgot Password?</a>
+                  </div>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="login-password" class="form-control-unified" placeholder="Enter password" required autocomplete="current-password">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified checkbox-group-unified">
+                  <input type="checkbox" id="login-remember" checked>
+                  <label for="login-remember">Remember Me</label>
+                </div>
+                
+                <button type="submit" class="btn-unified btn-orange-unified"><i class="fa-solid fa-arrow-right-to-bracket"></i> Log In</button>
+              </form>
+              
+              <div class="auth-divider-unified">
+                <span>Or continue with</span>
+              </div>
+              
+              <button type="button" id="google-login-btn" class="google-btn-unified">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo" class="google-logo">
+                Continue with Google
+              </button>
+              
+              <div class="auth-footer-unified">
+                <p>Don't have an account yet? <a href="#signup" class="orange-link-unified">Sign Up Free</a></p>
+                <p>Looking for the Admin Portal? <a href="#admin-login" class="orange-link-unified">Admin Login</a></p>
+              </div>
             </div>
 
-            <button type="button" id="google-login-btn" class="google-btn">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo" class="google-logo">
-              Sign In with Google
-            </button>
+            <!-- SUB-VIEW: SIGNUP FORM -->
+            <div class="auth-form-view" id="form-view-signup" style="display: none;">
+              <div class="auth-view-header">
+                <h2>Create Account</h2>
+                <p>Save calculations and connect with verified builders.</p>
+              </div>
+              
+              <form id="signup-form">
+                <div class="form-group-unified">
+                  <label for="signup-name">Full Name</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="signup-name" class="form-control-unified" placeholder="e.g. John Doe" required autocomplete="name">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified">
+                  <label for="signup-phone">Phone Number</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="tel" id="signup-phone" class="form-control-unified" placeholder="10-digit number" required autocomplete="tel">
+                  </div>
+                </div>
 
-            <div class="auth-footer text-center mt-4">
-              <p class="mb-2">Don't have an account yet? <a href="#signup" class="orange-text font-weight-bold">Sign Up Free</a></p>
-              <p>Looking for the Admin Portal? <a href="#admin-login" class="orange-text font-weight-bold">Admin Login</a></p>
+                <div class="form-group-unified">
+                  <label for="signup-email">Email Address</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="signup-email" class="form-control-unified" placeholder="john@example.com" required autocomplete="email">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified">
+                  <label for="signup-password">Password (min 6 characters)</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="signup-password" class="form-control-unified" minlength="6" placeholder="Create strong password" required autocomplete="new-password">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified">
+                  <label for="signup-confirm-password">Confirm Password</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <input type="password" id="signup-confirm-password" class="form-control-unified" minlength="6" placeholder="Repeat password" required autocomplete="new-password">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified checkbox-group-unified">
+                  <input type="checkbox" id="signup-terms" checked required>
+                  <label for="signup-terms">I agree to the <a href="#" class="orange-link-unified">Terms & Conditions</a></label>
+                </div>
+                
+                <button type="submit" class="btn-unified btn-orange-unified"><i class="fa-solid fa-user-plus"></i> Sign Up</button>
+              </form>
+              
+              <div class="auth-divider-unified">
+                <span>Or continue with</span>
+              </div>
+              
+              <button type="button" id="google-signup-btn" class="google-btn-unified">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo" class="google-logo">
+                Continue with Google
+              </button>
+              
+              <div class="auth-footer-unified">
+                <p>Already have an account? <a href="#login" class="orange-link-unified">Login</a></p>
+              </div>
             </div>
+
+            <!-- SUB-VIEW: FORGOT PASSWORD -->
+            <div class="auth-form-view" id="form-view-forgot" style="display: none;">
+              <div class="auth-view-header">
+                <h2>Reset Password</h2>
+                <p>Enter your email and we'll send you a password recovery link.</p>
+              </div>
+              
+              <form id="forgot-form">
+                <div class="form-group-unified">
+                  <label for="forgot-email">Email Address</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="forgot-email" class="form-control-unified" placeholder="yourmail@example.com" required autocomplete="email">
+                  </div>
+                </div>
+                
+                <button type="submit" class="btn-unified btn-orange-unified"><i class="fa-solid fa-paper-plane"></i> Send Recovery Link</button>
+              </form>
+              
+              <div class="auth-footer-unified mt-4">
+                <p>Return to <a href="#login" class="orange-link-unified font-weight-bold">Log In</a></p>
+              </div>
+            </div>
+
+            <!-- SUB-VIEW: ADMIN LOGIN -->
+            <div class="auth-form-view" id="form-view-admin-login" style="display: none;">
+              <div class="auth-view-header">
+                <h2>Admin Portal Login</h2>
+                <p>Enter administrator credentials to manage SmartBuild.</p>
+              </div>
+              
+              <form id="admin-login-form">
+                <div class="form-group-unified">
+                  <label for="admin-login-email">Admin Email</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" id="admin-login-email" class="form-control-unified" placeholder="admin@email.com" required autocomplete="username">
+                  </div>
+                </div>
+                
+                <div class="form-group-unified">
+                  <label for="admin-login-password">Password</label>
+                  <div class="input-icon-group-unified">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="admin-login-password" class="form-control-unified" placeholder="Enter password" required autocomplete="current-password">
+                  </div>
+                </div>
+                
+                <button type="submit" class="btn-unified btn-orange-unified"><i class="fa-solid fa-key"></i> Log In as Admin</button>
+              </form>
+              
+              <div class="auth-footer-unified mt-4">
+                <p>Looking for standard login? <a href="#login" class="orange-link-unified font-weight-bold">User Login</a></p>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
     </section>
-
-    <!-- VIEW: Admin Login -->
-    <section id="admin-login" class="view-section">
-      <div class="container py-5 d-flex justify-center">
-        <div class="auth-card card shadow-lg">
-          <div class="auth-header text-center">
-            <a href="#home" class="logo">
-              <span class="logo-icon"><i class="fa-solid fa-shield-halved"></i></span>
-              <span class="logo-text">Smart<span class="orange-text">Build</span> <span class="badge badge-admin">Admin</span></span>
-            </a>
-            <h2>Admin Portal Login</h2>
-            <p>Enter administrator credentials to manage SmartBuild.</p>
-          </div>
-          <div class="auth-body">
-            <form id="admin-login-form">
-              <div class="form-group">
-                <label for="admin-login-email">Admin Email</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-envelope"></i>
-                  <input type="email" id="admin-login-email" class="form-control" placeholder="admin@email.com" required autocomplete="username">
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="admin-login-password">Password</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-lock"></i>
-                  <input type="password" id="admin-login-password" class="form-control" placeholder="Enter password" required autocomplete="current-password">
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-key"></i> Log In as Admin</button>
-            </form>
-            <div class="auth-footer text-center mt-4">
-              <p>Looking for standard login? <a href="#login" class="orange-text font-weight-bold">User Login</a></p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- VIEW: Signup -->
-    <section id="signup" class="view-section">
-      <div class="container py-5 d-flex justify-center">
-        <div class="auth-card card shadow-lg">
-          <div class="auth-header text-center">
-            <a href="#home" class="logo">
-              <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
-              <span class="logo-text">Smart<span class="orange-text">Build</span></span>
-            </a>
-            <h2>Create Your Account</h2>
-            <p>Save calculations, export schedules, and check builder responses.</p>
-          </div>
-          <div class="auth-body">
-            <form id="signup-form">
-              <div class="form-group">
-                <label for="signup-name">Full Name</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-user"></i>
-                  <input type="text" id="signup-name" class="form-control" placeholder="e.g. John Doe" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="signup-email">Email Address</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-envelope"></i>
-                  <input type="email" id="signup-email" class="form-control" placeholder="john@example.com" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="signup-password">Password (min 6 characters)</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-lock"></i>
-                  <input type="password" id="signup-password" class="form-control" minlength="6" placeholder="Create strong password" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="signup-confirm-password">Confirm Password</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-circle-check"></i>
-                  <input type="password" id="signup-confirm-password" class="form-control" minlength="6" placeholder="Repeat password" required>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-user-plus"></i> Sign Up</button>
-            </form>
-
-            <div class="auth-divider">
-              <span>Or sign up with</span>
-            </div>
-
-            <button type="button" id="google-signup-btn" class="google-btn">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google logo" class="google-logo">
-              Sign Up with Google
-            </button>
-
-            <div class="auth-footer text-center mt-4">
-              <p>Already have an account? <a href="#login" class="orange-text font-weight-bold">Log In</a></p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- VIEW: Forgot Password -->
-    <section id="forgot-password" class="view-section">
-      <div class="container py-5 d-flex justify-center">
-        <div class="auth-card card shadow-lg">
-          <div class="auth-header text-center">
-            <a href="#home" class="logo">
-              <span class="logo-icon"><i class="fa-solid fa-compass-drafting"></i></span>
-              <span class="logo-text">Smart<span class="orange-text">Build</span></span>
-            </a>
-            <h2>Reset Password</h2>
-            <p>Enter your email and we'll send you a password recovery link.</p>
-          </div>
-          <div class="auth-body">
-            <form id="forgot-form">
-              <div class="form-group">
-                <label for="forgot-email">Email Address</label>
-                <div class="input-icon-group">
-                  <i class="fa-solid fa-envelope"></i>
-                  <input type="email" id="forgot-email" class="form-control" placeholder="yourmail@example.com" required>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary btn-block btn-lg"><i class="fa-solid fa-paper-plane"></i> Send Recovery Link</button>
-            </form>
-            <div class="auth-footer text-center mt-4">
-              <p>Return to <a href="#login" class="orange-text font-weight-bold">Log In</a></p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
 
     <!-- VIEW: User Dashboard -->
     <section id="dashboard" class="view-section">
-      <div class="container py-5">
-        <div class="dashboard-header d-flex justify-between align-center mb-4 flex-wrap">
-          <div>
-            <h2>User Dashboard</h2>
-            <p class="text-muted">Welcome back, <span id="dash-user-name-span" class="font-weight-bold orange-text">User</span>. Here is your project planning overview.</p>
+      <div class="dashboard-wrapper-fluid">
+        <!-- Sidebar Panel -->
+        <aside class="dash-sidebar-premium">
+          <div class="dash-sidebar-top">
+            <div class="dash-sidebar-profile">
+              <div class="profile-avatar-container">
+                <img id="dash-avatar" class="dash-avatar" src="https://ui-avatars.com/api/?name=User&background=0f172a&color=fff&size=128" alt="Profile avatar">
+              </div>
+              <h3 id="dash-user-name">User Name</h3>
+              <p id="dash-user-email">user@example.com</p>
+              
+              <div class="verification-status-badge mt-2 mb-3">
+                <span id="dash-verified-badge" class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Email Verified</span>
+                <span id="dash-unverified-badge" class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Unverified Account</span>
+              </div>
+            </div>
+            
+            <nav class="dash-sidebar-nav">
+              <button id="dash-tab-estimates-btn" class="dash-menu-item active"><i class="fa-solid fa-list-check"></i> My Estimates</button>
+              <button id="dash-tab-calculations-btn" class="dash-menu-item"><i class="fa-solid fa-calculator"></i> Detailed Spec</button>
+              <button id="dash-tab-quotes-btn" class="dash-menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Submitted Quotes</button>
+              <button id="dash-tab-profile-btn" class="dash-menu-item"><i class="fa-solid fa-user"></i> Account Settings</button>
+            </nav>
           </div>
-          <div class="dashboard-actions d-flex gap-2">
-            <a href="#estimator" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> New Estimate</a>
-            <a href="#quotes" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-signature"></i> Ask for Quotes</a>
+          
+          <div class="dash-sidebar-bottom">
+            <div class="user-meta-info-sidebar">
+              <div class="meta-item-sidebar">
+                <span>Joined:</span>
+                <strong id="dash-member-since">Loading...</strong>
+              </div>
+              <div class="meta-item-sidebar">
+                <span>Role:</span>
+                <strong id="dash-role">Standard User</strong>
+              </div>
+            </div>
+            <button id="dash-logout-sidebar-btn" class="dash-menu-item text-danger w-100"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</button>
           </div>
-        </div>
+        </aside>
 
-        <div class="grid grid-12 gap-4">
-          <!-- Profile Card Sidebar -->
-          <div class="col-lg-4 col-md-12">
-            <div class="card profile-sidebar-card shadow-sm h-100">
-              <div class="card-body text-center p-4">
-                <div class="profile-avatar-container">
-                  <img id="dash-avatar" class="dash-avatar" src="https://ui-avatars.com/api/?name=User&background=0f172a&color=fff&size=128" alt="Profile avatar">
-                </div>
-                <h3 id="dash-user-name" class="mt-3">User Name</h3>
-                <p id="dash-user-email" class="text-muted text-sm">user@example.com</p>
-                
-                <div class="verification-status-badge mt-2 mb-3">
-                  <span id="dash-verified-badge" class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Email Verified</span>
-                  <span id="dash-unverified-badge" class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Unverified Account</span>
-                </div>
+        <!-- Main Fluid Content Area -->
+        <main class="dash-main-content-premium">
+          <!-- Top Row Welcome & Stats -->
+          <div class="dash-welcome-row">
+            <div class="welcome-text-container">
+              <h2>User Dashboard</h2>
+              <p>Welcome back, <span id="dash-user-name-span" class="font-weight-bold orange-text">User</span>. Here is your project planning overview.</p>
+            </div>
+            <div class="dash-actions-row">
+              <a href="#estimator" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> New Estimate</a>
+              <a href="#quotes" class="btn btn-outline-light btn-sm"><i class="fa-solid fa-file-signature"></i> Request Quotes</a>
+            </div>
+          </div>
 
-                <hr class="section-divider">
+          <!-- SaaS KPI Stats Cards Grid -->
+          <div class="dash-kpi-grid">
+            <div class="dash-kpi-card">
+              <div class="kpi-card-header">
+                <span>Saved Estimates</span>
+                <i class="fa-solid fa-calculator text-orange"></i>
+              </div>
+              <div class="kpi-card-body">
+                <h3 id="stat-card-estimates-count">--</h3>
+                <p>Calculations history</p>
+              </div>
+            </div>
+            
+            <div class="dash-kpi-card">
+              <div class="kpi-card-header">
+                <span>Quote Requests</span>
+                <i class="fa-solid fa-file-invoice-dollar text-orange"></i>
+              </div>
+              <div class="kpi-card-body">
+                <h3 id="stat-card-quotes-count">--</h3>
+                <p>Active builder leads</p>
+              </div>
+            </div>
 
-                <div class="user-meta-info text-left">
-                  <div class="meta-item d-flex justify-between py-2 border-bottom">
-                    <span class="text-muted"><i class="fa-regular fa-calendar"></i> Member Since:</span>
-                    <strong id="dash-member-since">Loading...</strong>
-                  </div>
-                  <div class="meta-item d-flex justify-between py-2 border-bottom">
-                    <span class="text-muted"><i class="fa-solid fa-shield-halved"></i> Role Profile:</span>
-                    <strong id="dash-role">Standard User</strong>
-                  </div>
-                </div>
-
-                <div class="dashboard-menu mt-4">
-                  <button id="dash-tab-estimates-btn" class="dash-menu-item active"><i class="fa-solid fa-list-check"></i> My Estimates</button>
-                  <button id="dash-tab-calculations-btn" class="dash-menu-item"><i class="fa-solid fa-calculator"></i> Saved Calculations</button>
-                  <button id="dash-tab-quotes-btn" class="dash-menu-item"><i class="fa-solid fa-file-invoice-dollar"></i> Submitted Quotes</button>
-                  <button id="dash-tab-profile-btn" class="dash-menu-item"><i class="fa-solid fa-user"></i> User Profile</button>
-                  <button id="dash-logout-sidebar-btn" class="dash-menu-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log Out</button>
-                </div>
+            <div class="dash-kpi-card">
+              <div class="kpi-card-header">
+                <span>Account Privileges</span>
+                <i class="fa-solid fa-shield-halved text-orange"></i>
+              </div>
+              <div class="kpi-card-body">
+                <h3 id="stat-card-status">Standard User</h3>
+                <p>Standard profile role</p>
               </div>
             </div>
           </div>
 
-          <!-- Estimate History & Submitted Leads Tabs -->
-          <div class="col-lg-8 col-md-12">
-            <div class="card shadow-sm h-100">
-              <div class="card-body">
-                
-                <!-- Tab Panel: My Estimates -->
-                <div id="tab-estimates" class="tab-panel active">
-                  <div class="d-flex justify-between align-center mb-4">
-                    <h3 class="navy-text"><i class="fa-solid fa-list-check orange-text"></i> My Estimates</h3>
-                  </div>
-                  <div id="empty-estimates" class="empty-state text-center py-5">
-                    <div class="icon-box-large bg-orange-light text-orange mx-auto"><i class="fa-solid fa-calculator"></i></div>
-                    <h3>No saved estimates</h3>
-                    <p class="text-muted">Generate an estimate using the calculator and click "Save to Profile" to store it here.</p>
-                    <a href="#estimator" class="btn btn-primary btn-sm mt-3">Go to Estimator</a>
-                  </div>
-                  
-                  <div id="estimates-list" class="estimates-list grid grid-2 gap-3 hidden">
-                    <!-- Dynamic Estimates loaded here -->
-                  </div>
-                </div>
-
-                <!-- Tab Panel: Saved Calculations -->
-                <div id="tab-calculations" class="tab-panel">
-                  <div class="d-flex justify-between align-center mb-4">
-                    <h3 class="navy-text"><i class="fa-solid fa-calculator orange-text"></i> Detailed Cost Breakdown</h3>
-                    <button id="btn-back-to-estimates" class="btn btn-outline btn-xs"><i class="fa-solid fa-arrow-left"></i> Back to Estimates</button>
-                  </div>
-                  
-                  <div id="empty-calculations" class="empty-state text-center py-5">
-                    <div class="icon-box-large bg-navy-light text-navy mx-auto"><i class="fa-solid fa-chart-pie"></i></div>
-                    <h3>No calculation selected</h3>
-                    <p class="text-muted">Select an estimate from "My Estimates" and click "View Breakdown" to inspect cost charts.</p>
-                  </div>
-                  
-                  <div id="detailed-calculation-view" class="hidden">
-                    <div class="estimate-hero-summary text-center mb-4">
-                      <p class="summary-label">TOTAL ESTIMATED CONSTRUCTION COST</p>
-                      <h1 class="total-price" id="dash-calc-total">₹0</h1>
-                      <p class="summary-meta" id="dash-calc-meta">For -- Sq. Ft. (G+--) -- Spec House in -- Area</p>
-                    </div>
-                    
-                    <h4>Itemized Cost Breakdown</h4>
-                    <div class="cost-breakdown-list mb-4">
-                      <div class="breakdown-row">
-                        <div class="row-header">
-                          <span class="color-dot bg-orange"></span>
-                          <span class="cost-name">Civil & Structure</span>
-                          <strong class="cost-value" id="dash-calc-civil">₹0</strong>
-                        </div>
-                        <div class="progress-bar"><div class="progress" id="dash-bar-civil" style="width: 0%; background: var(--orange)"></div></div>
-                      </div>
-                      <div class="breakdown-row">
-                        <div class="row-header">
-                          <span class="color-dot bg-navy"></span>
-                          <span class="cost-name">Finishing Work</span>
-                          <strong class="cost-value" id="dash-calc-finishing">₹0</strong>
-                        </div>
-                        <div class="progress-bar"><div class="progress" id="dash-bar-finishing" style="width: 0%; background: var(--navy)"></div></div>
-                      </div>
-                      <div class="breakdown-row">
-                        <div class="row-header">
-                          <span class="color-dot" style="background: #10b981;"></span>
-                          <span class="cost-name">MEP & Fittings</span>
-                          <strong class="cost-value" id="dash-calc-mep">₹0</strong>
-                        </div>
-                        <div class="progress-bar"><div class="progress" id="dash-bar-mep" style="width: 0%; background: #10b981;"></div></div>
-                      </div>
-                      <div class="breakdown-row">
-                        <div class="row-header">
-                          <span class="color-dot" style="background: #3b82f6;"></span>
-                          <span class="cost-name">Architect Fees & Council Approvals</span>
-                          <strong class="cost-value" id="dash-calc-permits">₹0</strong>
-                        </div>
-                        <div class="progress-bar"><div class="progress" id="dash-bar-permits" style="width: 0%; background: #3b82f6;"></div></div>
-                      </div>
-                      <div class="breakdown-row">
-                        <div class="row-header">
-                          <span class="color-dot" style="background: #8b5cf6;"></span>
-                          <span class="cost-name">Contingency / Safety Reserve</span>
-                          <strong class="cost-value" id="dash-calc-contingency">₹0</strong>
-                        </div>
-                        <div class="progress-bar"><div class="progress" id="dash-bar-contingency" style="width: 0%; background: #8b5cf6;"></div></div>
-                      </div>
-                    </div>
-                    
-                    <div class="grid grid-2 gap-3">
-                      <button id="dash-calc-quotes-btn" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane"></i> Get Quotes for this Spec</button>
-                      <button id="dash-calc-delete-btn" class="btn btn-outline btn-danger text-danger w-100"><i class="fa-solid fa-trash"></i> Delete calculation</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Tab Panel: Submitted Quotes -->
-                <div id="tab-quotes" class="tab-panel">
-                  <div class="d-flex justify-between align-center mb-4">
-                    <h3 class="navy-text"><i class="fa-solid fa-file-invoice-dollar orange-text"></i> Submitted Quote Requests</h3>
-                  </div>
-                  <div id="empty-leads" class="empty-state text-center py-5">
-                    <div class="icon-box-large bg-navy-light text-navy mx-auto"><i class="fa-solid fa-paper-plane"></i></div>
-                    <h3>No quote requests submitted</h3>
-                    <p class="text-muted">Need material quotes? Submit the builder request form and they will appear here.</p>
-                    <a href="#quotes" class="btn btn-primary btn-sm mt-3">Request Quotes</a>
-                  </div>
-                  
-                  <div id="leads-table-wrapper" class="table-responsive hidden">
-                    <table class="table">
-                      <thead>
-                        <tr>
-                          <th>Lead ID</th>
-                          <th>Project Specs</th>
-                          <th>Timeline</th>
-                          <th>Status</th>
-                          <th>Date</th>
-                          <th>Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody id="user-leads-tbody">
-                        <!-- Dynamic leads will be loaded here -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- Tab Panel: User Profile -->
-                <div id="tab-profile" class="tab-panel">
-                  <div class="d-flex justify-between align-center mb-4">
-                    <h3 class="navy-text"><i class="fa-solid fa-user orange-text"></i> User Profile Settings</h3>
-                  </div>
-                  <div class="profile-details-card">
-                    <div class="grid grid-2 gap-3 mb-4">
-                      <div class="p-3 bg-slate rounded">
-                        <span class="text-muted text-xs">Full Name</span>
-                        <h4 id="profile-name">--</h4>
-                      </div>
-                      <div class="p-3 bg-slate rounded">
-                        <span class="text-muted text-xs">Email Address</span>
-                        <h4 id="profile-email">--</h4>
-                      </div>
-                    </div>
-                    <div class="grid grid-2 gap-3 mb-4">
-                      <div class="p-3 bg-slate rounded">
-                        <span class="text-muted text-xs">Account Status</span>
-                        <div class="mt-1">
-                          <span id="profile-verified-badge" class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Verified</span>
-                          <span id="profile-unverified-badge" class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Unverified</span>
-                        </div>
-                      </div>
-                      <div class="p-3 bg-slate rounded">
-                        <span class="text-muted text-xs">Member Since</span>
-                        <h4 id="profile-joined">--</h4>
-                      </div>
-                    </div>
-                    
-                    <div id="profile-verification-section" class="bg-orange-semi p-3 rounded mb-4 hidden">
-                      <h5><i class="fa-solid fa-envelope-open-text text-orange"></i> Verify Your Email</h5>
-                      <p class="text-xs text-muted mb-2">Verification links help secure your account and unlock saved estimates database backup.</p>
-                      <button id="profile-send-verify-btn" class="btn btn-primary btn-xs">Send Verification Link</button>
-                    </div>
-                  </div>
-                </div>
-
+          <!-- Main Content Tab Panels -->
+          <div class="dash-panels-container-premium">
+            
+            <!-- Tab Panel: My Estimates -->
+            <div id="tab-estimates" class="tab-panel active">
+              <div class="panel-header-premium">
+                <h3><i class="fa-solid fa-list-check orange-text"></i> Saved Cost Estimates</h3>
+              </div>
+              
+              <div id="empty-estimates" class="empty-state text-center py-5">
+                <div class="icon-box-large bg-orange-light text-orange mx-auto"><i class="fa-solid fa-calculator"></i></div>
+                <h3>No saved estimates</h3>
+                <p class="text-muted">Generate an estimate using the calculator and click "Save to Profile" to store it here.</p>
+                <a href="#estimator" class="btn btn-primary btn-sm mt-3">Go to Estimator</a>
+              </div>
+              
+              <div id="estimates-list" class="estimates-list grid grid-2 gap-3 hidden">
+                <!-- Dynamic Estimates loaded here -->
               </div>
             </div>
+
+            <!-- Tab Panel: Saved Calculations -->
+            <div id="tab-calculations" class="tab-panel">
+              <div class="panel-header-premium d-flex justify-between align-center">
+                <h3><i class="fa-solid fa-calculator orange-text"></i> Detailed Spec Breakdown</h3>
+                <button id="btn-back-to-estimates" class="btn btn-outline btn-xs"><i class="fa-solid fa-arrow-left"></i> Back to Estimates</button>
+              </div>
+              
+              <div id="empty-calculations" class="empty-state text-center py-5">
+                <div class="icon-box-large bg-navy-light text-navy mx-auto"><i class="fa-solid fa-chart-pie"></i></div>
+                <h3>No calculation selected</h3>
+                <p class="text-muted">Select an estimate from "My Estimates" and click "View Breakdown" to inspect cost charts.</p>
+              </div>
+              
+              <div id="detailed-calculation-view" class="hidden">
+                <div class="estimate-hero-summary text-center mb-4">
+                  <p class="summary-label">TOTAL ESTIMATED CONSTRUCTION COST</p>
+                  <h1 class="total-price" id="dash-calc-total">₹0</h1>
+                  <p class="summary-meta" id="dash-calc-meta">For -- Sq. Ft. (G+--) -- Spec House in -- Area</p>
+                </div>
+                
+                <h4>Itemized Cost Breakdown</h4>
+                <div class="cost-breakdown-list mb-4">
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot bg-orange"></span>
+                      <span class="cost-name">Civil & Structure</span>
+                      <strong class="cost-value" id="dash-calc-civil">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="dash-bar-civil" style="width: 0%; background: var(--orange)"></div></div>
+                  </div>
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot bg-navy"></span>
+                      <span class="cost-name">Finishing Work</span>
+                      <strong class="cost-value" id="dash-calc-finishing">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="dash-bar-finishing" style="width: 0%; background: var(--navy)"></div></div>
+                  </div>
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot" style="background: #10b981;"></span>
+                      <span class="cost-name">MEP & Fittings</span>
+                      <strong class="cost-value" id="dash-calc-mep">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="dash-bar-mep" style="width: 0%; background: #10b981;"></div></div>
+                  </div>
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot" style="background: #3b82f6;"></span>
+                      <span class="cost-name">Architect Fees & Council Approvals</span>
+                      <strong class="cost-value" id="dash-calc-permits">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="dash-bar-permits" style="width: 0%; background: #3b82f6;"></div></div>
+                  </div>
+                  <div class="breakdown-row">
+                    <div class="row-header">
+                      <span class="color-dot" style="background: #8b5cf6;"></span>
+                      <span class="cost-name">Contingency / Safety Reserve</span>
+                      <strong class="cost-value" id="dash-calc-contingency">₹0</strong>
+                    </div>
+                    <div class="progress-bar"><div class="progress" id="dash-bar-contingency" style="width: 0%; background: #8b5cf6;"></div></div>
+                  </div>
+                </div>
+                
+                <div class="grid grid-2 gap-3">
+                  <button id="dash-calc-quotes-btn" class="btn btn-primary w-100"><i class="fa-solid fa-paper-plane"></i> Get Quotes for this Spec</button>
+                  <button id="dash-calc-delete-btn" class="btn btn-outline btn-danger text-danger w-100"><i class="fa-solid fa-trash"></i> Delete calculation</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Panel: Submitted Quotes -->
+            <div id="tab-quotes" class="tab-panel">
+              <div class="panel-header-premium">
+                <h3><i class="fa-solid fa-file-invoice-dollar orange-text"></i> Submitted Quote Requests</h3>
+              </div>
+              
+              <div id="empty-leads" class="empty-state text-center py-5">
+                <div class="icon-box-large bg-navy-light text-navy mx-auto"><i class="fa-solid fa-paper-plane"></i></div>
+                <h3>No quote requests submitted</h3>
+                <p class="text-muted">Need material quotes? Submit the builder request form and they will appear here.</p>
+                <a href="#quotes" class="btn btn-primary btn-sm mt-3">Request Quotes</a>
+              </div>
+              
+              <div id="leads-table-wrapper" class="table-responsive hidden">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Lead ID</th>
+                      <th>Project Specs</th>
+                      <th>Timeline</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="user-leads-tbody">
+                    <!-- Dynamic leads will be loaded here -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tab Panel: User Profile -->
+            <div id="tab-profile" class="tab-panel">
+              <div class="panel-header-premium">
+                <h3><i class="fa-solid fa-user orange-text"></i> User Profile Settings</h3>
+              </div>
+              
+              <div class="profile-details-card">
+                <div class="grid grid-2 gap-3 mb-4">
+                  <div class="p-3 bg-slate rounded">
+                    <span class="text-muted text-xs">Full Name</span>
+                    <h4 id="profile-name">--</h4>
+                  </div>
+                  <div class="p-3 bg-slate rounded">
+                    <span class="text-muted text-xs">Email Address</span>
+                    <h4 id="profile-email">--</h4>
+                  </div>
+                </div>
+                <div class="grid grid-2 gap-3 mb-4">
+                  <div class="p-3 bg-slate rounded">
+                    <span class="text-muted text-xs">Account Status</span>
+                    <div class="mt-1">
+                      <span id="profile-verified-badge" class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                      <span id="profile-unverified-badge" class="badge badge-danger"><i class="fa-solid fa-circle-xmark"></i> Unverified</span>
+                    </div>
+                  </div>
+                  <div class="p-3 bg-slate rounded">
+                    <span class="text-muted text-xs">Member Since</span>
+                    <h4 id="profile-joined">--</h4>
+                  </div>
+                </div>
+                
+                <div id="profile-verification-section" class="bg-orange-semi p-3 rounded mb-4 hidden">
+                  <h5><i class="fa-solid fa-envelope-open-text text-orange"></i> Verify Your Email</h5>
+                  <p class="text-xs text-muted mb-2">Verification links help secure your account and unlock saved estimates database backup.</p>
+                  <button id="profile-send-verify-btn" class="btn btn-primary btn-xs">Send Verification Link</button>
+                </div>
+              </div>
+            </div>
+
           </div>
-        </div>
+        </main>
       </div>
     </section>
-
-
     <!-- VIEW: Admin Dashboard -->
     <section id="admin" class="view-section">
       <div class="container py-5">
@@ -1382,6 +1494,33 @@
     </div>
   </div>
 
+  <!-- Global Premium Loader Screen -->
+  <div id="global-loader" class="global-loader-overlay hidden">
+    <div class="loader-content">
+      <!-- Animated Construction Icon -->
+      <div class="loader-icon-wrapper">
+        <i class="fa-solid fa-compass-drafting loader-icon-main"></i>
+        <div class="loader-gears">
+          <i class="fa-solid fa-gear gear-1"></i>
+          <i class="fa-solid fa-gear gear-2"></i>
+        </div>
+      </div>
+      
+      <!-- Brand Logo -->
+      <div class="loader-brand">
+        <span class="logo-text">Smart<span class="orange-text">Build</span></span>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="loader-progress-bar">
+        <div class="loader-progress-fill"></div>
+      </div>
+      
+      <!-- Loading Text -->
+      <div class="loader-text" id="loader-text">Preparing your Dashboard...</div>
+    </div>
+  </div>
+
   <!-- Debug console log overlay -->
   <div id="debug-log" style="position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.9);color:#ff3333;z-index:999999;padding:15px;border:2px solid red;border-radius:5px;font-family:monospace;font-size:12px;max-width:90%;max-height:300px;overflow:auto;display:none;">
     <strong>JavaScript Errors / Logs:</strong><br>
@@ -1409,6 +1548,6 @@
 
   <!-- Include App Logic -->
   <script src="firebase-config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=46"></script>
 </body>
 </html>
