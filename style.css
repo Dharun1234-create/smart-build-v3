@@ -620,8 +620,10 @@ img {
   .hero-content, .hero-image-wrapper {
     grid-column: span 12;
   }
-  .hero-stats {
-    justify-content: center;
+  .hero-highlights {
+    text-align: left;
+    max-width: 640px;
+    margin: 0 auto;
   }
 }
 
@@ -670,20 +672,58 @@ img {
   .hero-buttons { justify-content: center; }
 }
 
-.hero-stats {
-  display: flex;
-  gap: 40px;
+.hero-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
 }
-.stat-item h3 {
-  font-size: 32px;
-  font-weight: 800;
+.highlight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--border-dark);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+.highlight-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 107, 53, 0.45);
+  background: rgba(30, 41, 59, 0.78);
+}
+.highlight-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--orange-semi);
   color: var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+.highlight-text h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-light);
+  line-height: 1.3;
   margin-bottom: 4px;
 }
-.stat-item p {
-  color: var(--text-muted);
-  font-size: 13px;
+.highlight-text p {
+  color: #94a3b8;
+  font-size: 12px;
+  line-height: 1.45;
   margin-bottom: 0;
+  max-width: none;
+}
+@media (max-width: 600px) {
+  .hero-highlights {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Cost Summary card in Hero Section */
@@ -1134,6 +1174,31 @@ img {
   height: 60px;
   font-size: 24px;
   border-radius: 50%;
+}
+.about-highlight-item {
+  padding: 16px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.about-highlight-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 107, 53, 0.45);
+}
+.about-highlight-item i {
+  font-size: 20px;
+}
+.about-highlight-item h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  line-height: 1.35;
+  margin: 0;
 }
 .lead-text {
   font-size: 17px;
@@ -2096,27 +2161,41 @@ input:checked + .slider:before {
   color: #FF6B00;
 }
 
-/* Floating Stats */
-.auth-hero-stats {
+/* Feature Highlights */
+.auth-hero-highlights {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding-top: 25px;
 }
 
-.auth-stat-item h3 {
-  font-size: 22px;
-  font-weight: 800;
-  color: #FF6B00;
-  margin-bottom: 4px;
+.auth-highlight-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
-.auth-stat-item p {
+.auth-highlight-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 107, 0, 0.45);
+}
+
+.auth-highlight-item i {
+  font-size: 18px;
+  color: #FF6B00;
+}
+
+.auth-highlight-item span {
   font-size: 11px;
-  color: rgba(248, 250, 252, 0.6);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgba(248, 250, 252, 0.85);
 }
 
 /* Right Panel: Form Area */
@@ -2418,9 +2497,9 @@ input:checked + .slider:before {
     gap: 10px;
   }
 
-  .auth-hero-stats {
+  .auth-hero-highlights {
     grid-template-columns: 1fr 1fr;
-    gap: 15px;
+    gap: 12px;
   }
 
   .glass-form-card {
@@ -2477,9 +2556,9 @@ input:checked + .slider:before {
     max-width: 100%;
   }
 
-  /* Hide bullets and stats on mobile banner to stay clean */
+  /* Hide bullets and feature highlights on mobile banner to stay clean */
   .auth-hero-features, 
-  .auth-hero-stats {
+  .auth-hero-highlights {
     display: none;
   }
 

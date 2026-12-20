@@ -282,6 +282,11 @@ function resendVerificationEmail() {
 
 // Google Sign-In helper (handles popups and redirect fallback)
 function handleGoogleSignIn() {
+    if (window.location.protocol === 'file:') {
+        showToast("Local Server Required", "Google Sign-In is not supported under the file:// protocol. Please run a local web server (e.g., localhost) to use authentication features.", "error");
+        console.error("Google Sign-In failed: location.protocol is file://. Running a local HTTP server is required.");
+        return;
+    }
 
     console.log("Google Login Started");
 
@@ -1514,20 +1519,24 @@ function initAdminDashboardTabs() {
 // ==========================================================================
 document.addEventListener('DOMContentLoaded', () => {
   // Handle redirect result for Google Sign-In on page load
-  window.auth.getRedirectResult()
-    .then(result => {
-      if (result && result.user) {
-                checkAuthRoleAndSync(result.user, (dbUser) => {
-          showToast("Signed In", "Welcome, " + dbUser.name, "success");
-          updateUIForAuthChange();
-          showPremiumLoader("#dashboard");
-        });
-      }
-    })
-    .catch(err => {
-      console.error("Google Sign-In Redirect failed:", err);
-      showToast("Authentication Failed", err.message, "error");
-    });
+  if (window.location.protocol !== 'file:') {
+    window.auth.getRedirectResult()
+      .then(result => {
+        if (result && result.user) {
+                  checkAuthRoleAndSync(result.user, (dbUser) => {
+            showToast("Signed In", "Welcome, " + dbUser.name, "success");
+            updateUIForAuthChange();
+            showPremiumLoader("#dashboard");
+          });
+        }
+      })
+      .catch(err => {
+        console.error("Google Sign-In Redirect failed:", err);
+        showToast("Authentication Failed", err.message, "error");
+      });
+  } else {
+    console.warn("SmartBuild running via file:// protocol. Firebase Authentication features (like Google Sign-In) require serving the page via http:// or https:// (e.g., a local server).");
+  }
 
     let initialAuthTransitioned = false;
 

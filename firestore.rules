@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    // Helper function to check if the authenticated user is an admin
+    function isAdmin() {
+      return request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Rules for users collection
+    match /users/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == userId && request.resource.data.role == 'user';
+      allow update: if request.auth != null && (isAdmin() || (request.auth.uid == userId && request.resource.data.role == resource.data.role));
+      allow delete: if isAdmin();
+    }
+
+    // Rules for estimates collection
+    match /estimates/{estimateId} {
+      allow read, update, delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if request.auth != null && (request.resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // Rules for leads collection
+    match /leads/{leadId} {
+      allow create: if true; // Guest and authenticated users can submit quote requests
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    // Rules for contacts collection
+    match /contacts/{contactId} {
+      allow create: if true; // Anyone can submit a contact message
+      allow read, write: if isAdmin();
+    }
+  }
+}
